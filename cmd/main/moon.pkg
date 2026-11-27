@@ -1,6 +1,5 @@
 import {
   "hnlyxiaobing/apk",
-  "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/env",
 }
