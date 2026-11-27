@@ -59,7 +59,7 @@ R  真实样本本地 runner    —— 工作区外样本 + SHA-256 门禁 + 显
 | 类 | 形态 | 入库 | 许可 | 现状 |
 |---|---|---|---|---|
 | F-A 程序化构造 | 测试代码内字节 builder（`build_zip`/`ZSpec`、合成 ELF、手写 MANIFEST/.SF） | 是（代码） | 随本仓库 Apache-2.0 | 已有，W4/W5 扩展 |
-| F-B 受控文件 fixture | `tests/fixtures/*.apk` 等（自建或来源已核实） | 是 | 登记于 `tests/ASSETS.md`（**现状缺失**，开发文档 W9 建立） | 已有 6 件 |
+| F-B 受控文件 fixture | `tests/fixtures/*.apk` 等（自建或来源已核实） | 是 | 登记于 `tests/ASSETS.md`（已存在） | 已有 8 件，来源与 SHA-256 已登记 |
 | F-C 生成器资产 | `tests/fixtures/gen_elf_fixtures.py` 产出的确定性 ELF/APK（W7 轨 A） | 是（生成物+脚本） | 自产，Apache-2.0 | 已建（W7 轨A） |
 | F-D 真实第三方样本 | 工作区外本地路径 | **否（红线）** | 许可不明，只本地差分 | R runner 承载 |
 

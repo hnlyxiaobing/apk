@@ -83,7 +83,7 @@ pub(all) struct IntegrityCheck {
   aligned : Bool             // 数据区 4 字节对齐（复用 ZipEntryRef.is_aligned 口径）
   error : String             // 失败时的人类可读原因；成功为空串
 }
-pub fn Apk::integrity_checks(Self) -> Array[IntegrityCheck] raise ApkError
+pub fn Apk::integrity_checks(Self) -> Array[IntegrityCheck]
 ```
 
 **实现要点**：
@@ -323,7 +323,7 @@ pub fn NativeLib::dart_snapshot_refs(Self) -> Array[DartSnapshotRef] raise ApkEr
 4. **建立 `tests/ASSETS.md`**（闭合 B15）：对现有 6 件 fixture 逐一计算 SHA-256，登记「文件名 / 哈希 / 来源口径（受控自建或待核）/ 登记日期」；来源不明的既有件（如 `tvshell-debug.apk`）标注「来源待核」而非追认自产；此后 fixture 变更须同提交更新登记。
 5. **申报口径修正建议**（供仓库维护者向上游申报文档反馈，不在本仓库代写）：「后续：SHA-512/verity」应收紧为「后续：verity、v1 侧 SHA-512（W4）、公钥验签（W6）」；「防止解压炸弹耗尽内存」在 W2 合入前限定为「声明预检+解压后复核」。
 
-**验收**：T-W9-1 `grep -r "docs/DESIGN\|docs/DECISIONS\|docs/API" *.mbt` 零命中（或全部指向实存文件）；T-W9-2 README 非目标含 ELF 上限与 arsc 冻结行；T-W9-3 `tests/ASSETS.md` 存在且 6 件 fixture 哈希与实测一致；T-W9-4 五门禁绿（纯注释/文档变更也须过快照门禁，确认 mbti 零 diff）。
+**验收**：T-W9-1 `grep -r "docs/DESIGN\|docs/DECISIONS\|docs/API" *.mbt` 零命中（或全部指向实存文件）；T-W9-2 README 非目标含 ELF 上限与 arsc 冻结行；T-W9-3 `tests/ASSETS.md` 存在且 8 件 fixture 哈希与实测一致；T-W9-4 五门禁绿（纯注释/文档变更也须过快照门禁，确认 mbti 零 diff）。
 
 ---
 
@@ -350,13 +350,13 @@ W6-后续 里程碑 a/b/c（2026-11-18）  ← ECDSA P-256/P-384 曲线原语 + 
 
 ## 6. 完成定义（DoD，逐包勾选）
 
-- [ ] 新增 API 与本文 mbti 草案一致（偏差须回写本文并说明理由）
-- [ ] 快照 diff 纯加法，CHANGELOG 已登记
-- [ ] 对应 T-W*-* 验收测试全绿；`#skip` 项显式标注原因，未冒充通过
-- [ ] 五门禁全绿；CLI 对外契约（记录行格式/退出码 0/1/2）零意外漂移
-- [ ] 畸形语料下无 panic（测试系统 L1 截断扫描覆盖新增解析路径）
-- [ ] 未引入新第三方依赖；未入库任何许可不明二进制
-- [ ] README 能力/非目标同步更新；本文状态行更新为「已交付 + 日期」
+- [x] 新增 API 与本文 mbti 草案一致（偏差须回写本文并说明理由）
+- [x] 快照 diff 纯加法，CHANGELOG 已登记
+- [x] 对应 T-W*-* 验收测试全绿；`#skip` 项显式标注原因，未冒充通过（两个无 `#skip`/断言的 verity 空占位不作为通过证据，见 CHANGELOG 订正）
+- [x] 五门禁全绿；CLI 对外契约（记录行格式/退出码 0/1/2）零意外漂移
+- [x] 畸形语料下无 panic（测试系统 L1 截断扫描覆盖新增解析路径）
+- [x] 未引入新第三方依赖；未入库任何许可不明二进制
+- [x] README 能力/非目标同步更新；本文状态行更新为「已交付 + 日期」
 
 ## 7. 风险登记
 

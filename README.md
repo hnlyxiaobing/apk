@@ -1,8 +1,8 @@
 # apk · APK 容器解析
 
 > 独立发布单元 ｜ L1 逆向输入 ｜ `preferred_target = wasm` ｜ Apache-2.0
-> 状态：`moon test` **221/221** 通过（2026-11-18 本机实测，另有 7 个 `#skip` 用例不计入）；本文件是本仓库**主**说明文档，其余文档见 §7 文档索引。
-> 最新能力：W5-后续 ✓（fs-verity Merkle 根重算，`Apk::verity_tree_check`）；W6-后续里程碑 a/b/c ✓（ECDSA P-256/P-384 曲线原语 `ecdsa_verify_raw` + 接入 v2/v3/v3.1 与 v1 CMS）；API 影响为纯加法（新增 1 enum + 1 struct + 2 pub fn）。
+> 状态：`moon test` **221/221** 通过（2026-11-27 本机实测，另有 7 个 `#skip` 用例不计入）；本文件是本仓库**主**说明文档，其余文档见 §7 文档索引。
+> 最新能力：W5-后续 ✓（fs-verity Merkle 根重算，`Apk::verity_tree_check`）；W6-后续里程碑 a/b/c ✓（ECDSA P-256/P-384 曲线原语 `ecdsa_verify_raw` + 接入 v2/v3/v3.1 与 v1 CMS）。API 影响按阶段拆分：W6 前期（仅 RSA）新增 `SignatureVerification` + `Apk::verify_signatures`（1 struct + 1 pub fn）；W6-后续里程碑 a 新增 `EcCurve` + `ecdsa_verify_raw`（1 enum + 1 pub fn），b/c 复用既有公开入口、快照零新增；两阶段合计新增 1 enum + 1 struct + 2 pub fn。
 > 公开 API 以 `pkg.generated.mbti` 为准（由 `moon info` 生成，禁手工编辑）；加法性变更须登记簿记 + 快照审阅 + 快照门禁。
 
 ## 1. 定位与边界

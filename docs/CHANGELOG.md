@@ -96,7 +96,7 @@
 
 ### 本次合入内容
 
-- **W5 能力**（`verity.mbt`）：识别 APK Signing Block 中 ID `0x42726577` 的 verity 对齐块并尽力解析声明字段（version / hash_algorithm / block_size / salt / root_hash / tree_size）；树重算恒不执行（`tree_recomputed_ok` 恒 false），`#skip` 显式缺口（需 AOSP fs-verity Merkle 树布局核实后补）。
+- **W5 能力**（`verity.mbt`）：识别 APK Signing Block 中 ID `0x42726577` 的 verity 对齐块并尽力解析声明字段（version / hash_algorithm / block_size / salt / root_hash / tree_size）；此阶段树重算恒不执行（`tree_recomputed_ok` 恒 false），`#skip` 显式缺口（需 AOSP fs-verity Merkle 树布局核实后补）。**后续订正**：`verity_test.mbt` 的 T-W5-2/T-W5-3 两个空测试名虽含 `skip`，但既无 `#skip` 也无断言，不能作为树重算或篡改检测已通过的证据；真正树重算由 W5-后续 的 `Apk::verity_tree_check` 及独立测试交付，这两个占位用例所对应的证明状态仍应登记为**未证明**。
 - **W8 能力**（`elf.mbt` §DartSnapshotRef）：把 `dart_markers` 的字节模式命中升级为符号定位——从 dynsym 读 st_value 偏移，从 section header table 判定节名（.rodata / .text 等）；无节头表（被 strip）时 `in_section` 为空串；只匹配 4 个 `_kDart*` 预设 marker；不做快照语义。
 - **加法性 API**：不新增 `ApkError` 变体、不动旧字段；纯新增 struct + fn 落地。
 
@@ -321,7 +321,7 @@
 | 快照 diff 结论 | **零 diff** |
 | P5 | 签名块位移不变性由黑盒 `#skip` 转为白盒落地：`apk_wbtest.mbt`「whitebox: P5 signing-block shift invariance」。第一性原理澄清 `content_digest` 非字面位移不变量（section1 `[0,sb)` 随块起始平移而变、EOCD 副本 CD 偏移改写为新块起点，故摘要必然改变）；诚实断言四点——平移后随动重算摘要不同、`verify_v2` 对随动重算样本 `digest_ok=true`、对旧布局陈旧摘要套用平移布局 `digest_ok=false`（fail-closed）、三种情形 `signature_verified` 恒 false。对应 `l1_property_test.mbt` 的 P5 黑盒 `#skip` 块随实现同步移除 |
 | R | `tests/local_real_diff.py` 哈希门禁演示一次：以未登记样本 `tests/fixtures/base.apk` 跑，`exit 78` 拒绝，消息含「未登记于 tests/ASSETS.md 白名单 → 拒绝」；因许可红线白名单当前为空，真实第三方 .so 差分结论从不进入 `moon test` 通过计数 |
-| P1–P6 复盘点 | P1 bare-padding / P2 entry-reorder / P3 unrelated-append / P4 idempotence（`l1_property_test.mbt`）、P5 shift-invariance（`apk_wbtest.mbt`）、P6 dual-channel（`integrity_test.mbt`）全部落地且绿；剩余 `#skip` 均为文档化合法缺口（**本盘点时刻**：ECDSA 真验签、真实第三方 .so/oracle 差分、W5 树重算、畸形样本），共 8 个实际 `#skip` 测试块。**（后续：ECDSA 真验签与 W5 树重算已分别由 W6-后续 a/b/c 与 W5-后续 解除，`#skip` 相应移除/改注。）** |
+| P1–P6 复盘点 | P1 bare-padding / P2 entry-reorder / P3 unrelated-append / P4 idempotence（`l1_property_test.mbt`）、P5 shift-invariance（`apk_wbtest.mbt`）、P6 dual-channel（`integrity_test.mbt`）全部落地且绿；剩余 `#skip` 均为文档化合法缺口（**本盘点时刻**：ECDSA 真验签、真实第三方 .so/oracle 差分、W5 树重算、畸形样本），共 8 个实际 `#skip` 测试块。**后续订正**：ECDSA 真验签已由 W6-后续 a/b/c 解除；W5-后续 虽已交付独立树重算实现，但 `verity_test.mbt` 的 T-W5-2/T-W5-3 空测试未使用 `#skip`、无断言，不能据此宣称这两个验收点通过，仍登记为**未证明**，不得写成「相应移除/改注」。 |
 | 验证命令 | `moon test` → 187/187 全绿（较 P2 的 186 新增 1 个 P5 白盒用例）；`python tests/local_real_diff.py tests/fixtures/base.apk` → exit 78（哈希门禁拒绝未登记样本） |
 
 ### 门禁
