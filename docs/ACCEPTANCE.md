@@ -104,7 +104,7 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 - 已从 HEAD 移除：`tests/fixtures/tvshell-debug.apk`（21,208 B）、`tvshell-debug.resources.arsc`（40 B）、`fixtures_test.mbt` 中的内嵌字节块、`final_test.txt`（0 B）。
 - 替代方式：新增纯标准库生成器产出的受控自建样本 `fx-multidex-v1v2v3.apk`（v1+v2+v3 组合签名）；畸形输入/arsc 用例改指受控自建 `fx-multidex-v1.apk` / `base.apk`。
 - 归属：`NOTICE` 补齐项目版权、`bobzhang/zip@0.1.2` 依赖归属、AOSP APK Signature 规范的 CC-BY-4.0 署名与链接、测试样本自研声明、`0.1.0` 撤回说明。
-- **残余风险（如实披露）**：弃用不等于删除。`0.1.0` 的已下载副本、fork、CDN 缓存，以及公开 git 历史中包含的旧样本字节，无法保证彻底收回；本次未做历史重写（高风险、且非验收必需），通过「书面撤回 + 版本弃用 + 干净重发 + 未来防复发门禁」降低持续传播。
+- **残余风险（如实披露）**：弃用不等于删除。`0.1.0` 的已下载副本、fork、CDN 缓存，以及公开 git 历史中包含的旧样本字节，无法保证彻底收回；本次未做历史重写（高风险、且非验收必需），通过「书面撤回 + 版本弃用 + 干净重发 + 未来防复发门禁」降低持续传播。2026-11-30 复核：旧版直链 `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.0.zip` 仍返回 HTTP 200（330,046 B），弃用标记不阻止直接下载；当前 HEAD 中该样本已无文件实体（旧名仅见于 CHANGELOG / ACCEPTANCE 的处置说明文字），`0.1.2` 发布包清单亦无该文件名。
 
 ### 5.3 最终冻结留痕（验收快照）
 

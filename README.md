@@ -18,7 +18,7 @@ APK 本质上是一个 ZIP，但里面藏着不少 Android 自己的规矩：签
 - 只读侦察 `lib/<abi>/*.so`：ELF 头、`DT_NEEDED`、`Java_*` 导出、Dart AOT 标记。
 - 命令行 `apk-cli`：`list` / `extract` / `certs` / `verify`，支持 `--json`。
 
-不做的事也说明白：不解析 AXML/DEX 语义、不做 Java 反编译、不写签名、不打包、不联网；`SignatureInfo.signature_verified` 这个字段恒为 `false`，它只是结构字段，**不代表签名有效**——要看结论请用 `verify` 子命令（`Apk::verify_signatures()`）。
+不做的事也说明白：不解析 AXML/DEX 语义、不做 Java 反编译、不写签名、不打包、不联网；`SignatureCheck.signature_verified` 恒为 `false`，它只存在于结构 + 摘要视图，**不代表签名有效**；`SignatureInfo.verified` 为 `true` 也只表示结构解析通过且本地可验证摘要一致，同样不等于验签通过。要看公钥验签结论请用 `verify` 子命令（`Apk::verify_signatures()`）。
 
 ## 安装
 

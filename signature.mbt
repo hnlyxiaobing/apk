@@ -61,7 +61,8 @@ pub(all) struct SignatureCheck {
   entries_checked : Int32
   /// v1：摘要不一致或条目缺失的条目数；v2/v3：0。
   entries_failed : Int32
-  /// 公钥验签是否通过。本库未实现 RSA/ECDSA 验签，**恒为 false**。
+  /// 公钥验签结论。**本视图（`signature_checks()`）不做公钥验签，恒为 false**；
+  /// 真验签结论请走 `Apk::verify_signatures()` → `SignatureVerification.crypto_verified`。
   signature_verified : Bool
   /// 人类可读结论 / 失败原因（用于诊断，不参与判定）。
   detail : String

@@ -32,7 +32,7 @@
 ## 2. 设计不变量（合入前必须满足）
 
 1. **API 冻结 + 纯加法**：`pkg.generated.mbti` 是冻结基线，只允许新增 pub 项；不给既有 `pub(all)` struct 加字段；不新增 `ApkError` 变体（当前 10 个变体冻结）。失败尽量用**值字段**（`Bool` / 枚举 / `Option`）表达。
-2. **语义防火墙**：`signatures()` / `signature_checks()` 只做**结构 + 摘要**，`SignatureInfo.verified` 与 `SignatureCheck.signature_verified` **恒为 false**（不是签名有效性结论）。真公钥验签走独立入口 `verify_signatures()` → `SignatureVerification.crypto_verified`。
+2. **语义防火墙**：`signatures()` / `signature_checks()` 只做**结构 + 摘要**；`SignatureInfo.verified` 为 `true` 当且仅当结构解析通过且本地可验证摘要一致（可为 `true`，但不是签名有效性结论），`SignatureCheck.signature_verified` 在 `signature_checks()` 视图中**恒为 false**。真公钥验签走独立入口 `verify_signatures()` → `SignatureVerification.crypto_verified`。
 3. **依赖冻结**：只用 `bobzhang/zip@0.1.2` 的 deflate，不 fork / 不升级 / 不新增第三方依赖；SHA-256/512、大数、RSA、ECDSA、DER/ASN.1 全部纯 MoonBit 自研。
 4. **边界纯净**：不解析 AXML/DEX 语义、不 import 其他工作区模块、不修改/重打包 APK、不写签名；ELF 只读侦察；`resources.arsc` 完整展开的语义归属外部 `axml` 库，本库实现冻结不再增强（API 冻结语义禁止删除，保留兼容）。
 5. **许可红线**：任何第三方 APK / `.so` / 证书 / 模型**不入库**；真实样本只允许「仓库外路径 + 哈希登记 + 显式 `#skip`/可选脚本」形态；所有入库 fixture 受控自建，由 `tests/ASSETS.md` 与 `tools/check-assets.py` 绑定。
