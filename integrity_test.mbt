@@ -1,5 +1,5 @@
-// W1 批量完整性报告测试（docs/2026-11-16-container-trust-dev-plan.md W1；
-// docs/2026-11-16-test-system-design.md §4.1 P6 双通道一致律、§6.1 F9 批量完整性报告）。
+// W1 批量完整性报告测试（W1 为历史工作包编号；能力与口径见 docs/ARCHITECTURE.md §3/§6）。
+// 双通道一致律（P6）与批量完整性报告（F9）的覆盖见 docs/ARCHITECTURE.md §6。
 // 覆盖验收：T-W1-1 全绿样本 ok 全 true；T-W1-2 坏 CRC 条目 ok=false 且其余不受影响；
 // T-W1-3 与 Apk::entry 的 raise 行为逐条目一致；T-W1-4 快照 diff 纯加法（由门禁验证）。
 //

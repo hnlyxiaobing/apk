@@ -6,7 +6,7 @@
 //     -> @apk.Apk 输出 == 内嵌 golden_*（条目清单 / DEX 列表 / manifest 与 arsc 字节长）
 //
 // 边界说明：package / version / sdk / permissions / activity 等 manifest 语义字段
-//   **不在 apk 模块范围**（`apk` 只做容器，见 docs/2026-11-16-container-trust-dev-plan.md §1），其解析侧差分由 axml 解析器承担；
+//   **不在 apk 模块范围**（`apk` 只做容器，见 docs/ARCHITECTURE.md §2），其解析侧差分由 axml 解析器承担；
 //   本链覆盖条目清单、DEX 列表、manifest/resources.arsc 字节与 ABI（native-code）。
 //
 // 样本来源口径：全部样本均为项目受控自建（Apache-2.0），不含任何第三方 APK。

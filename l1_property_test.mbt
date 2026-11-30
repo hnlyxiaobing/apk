@@ -1,4 +1,4 @@
-// L1 性质/变异测试（docs/2026-11-16-test-system-design.md §4）。
+// L1 性质/变异测试（见 docs/ARCHITECTURE.md §6.1）。
 // 零风险：只测既有公共 API（`@apk.`），不改库源码。
 // 覆盖：
 //   §4.1 变形律 P1–P5（P5 于收口轮 P3 落地：白盒实现见 apk_wbtest.mbt，黑盒 #skip 已移除）

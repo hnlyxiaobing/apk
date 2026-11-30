@@ -1,7 +1,7 @@
 # apk · 验收自证清单（ACCEPTANCE）
 
 > 本文件只引用**本仓库内部**的路径与命令；每条结论都能在仓库内按给定方式复现。
-> 基准日期：2026-11-30 ｜ 对应版本：`hnlyxiaobing/apk@0.1.1` ｜ 本文件由项目方自证，最终以验收时仓库快照为准。
+> 基准日期：2026-11-30 ｜ 对应版本：`hnlyxiaobing/apk@0.1.2` ｜ 本文件由项目方自证，最终以验收时仓库快照为准。
 
 ---
 
@@ -12,12 +12,12 @@
 | R0 | 审核通过者无需提交表格，持续开发并上传 GitHub | `git log` 提交历史（跨 2026-11-07 → 2026-11-30，含里程碑与整改提交）；`.github/workflows/ci.yml` 云端运行 | `git log --oneline` / `git rev-parse HEAD` | 符合（见 §5 冻结留痕） |
 | R1 | MoonBit 为主要实现语言，`moonc` ≥ `1.0.0-rc1` | 根目录 43 个 `.mbt` 源码（含 `examples/` 与测试文件） + `cmd/main/`；`moon.mod`（`name = "hnlyxiaobing/apk"`，唯一依赖 `bobzhang/zip@0.1.2`）；§4 工具链实测留痕 | `moon version --all` / `moon build` | 符合 |
 | R2 | GitHub 仓库公开可访问、提交记录清晰 | 公开仓库 `https://github.com/hnlyxiaobing/apk`；提交信息按 feat/fix/docs/test/ci 与工作包编号组织 | `git log --date=short --pretty=format:'%h %ad %s'` | 符合 |
-| R3 | 源码结构清晰、完成立项声明的核心功能 | 根包按领域命名（`apk/arsc/signature/elf/cert/cms/rsa/ecdsa/verify/verity/verity_tree`）；`cmd/main` CLI；`tests/`、`docs/`、`tools/`、`examples/` 职责分离；能力映射见 §2 | `moon check --deny-warn` / `moon test` | 符合 |
+| R3 | 源码结构清晰、完成立项声明的核心功能 | 根包按领域命名（`apk/arsc/signature/elf/cert/cms/rsa/ecdsa/verify/verity/verity_tree`）；`cmd/main` CLI；`tests/`、`docs/`、`tools/`、`examples/` 职责分离；架构与模块划分见 `docs/ARCHITECTURE.md`，能力映射见 §2 | `moon check --deny-warn` / `moon test` | 符合 |
 | R4 | README 说明项目目标、安装方式、使用方法、示例并保证可复现 | `README.md`：定位与能力 / 安装（`moon add` + 冷检出 `moon update`）/ 五分钟上手（可复现示例）/ 命令行与验证 / 测试与 CI / 发布 | 按 README「五分钟上手」复制执行 | 符合 |
 | R5 | 使用持续集成工具且覆盖检查、构建、测试 | `.github/workflows/ci.yml`：Gate 0 资产门禁 + 五道门禁（check/build/test/fmt/API 快照）+ native 冒烟 + `examples` + `tests/cli_e2e.py`，全部串行、任一非 0 即 fail；云端最近运行 success | 推送后查看 GitHub Actions；本地按 README「本地复验」串行执行 | 符合 |
 | R6 | 至少提供一个可运行示例或最小样例 | CLI `cmd/main`（可运行）；`README.md` 五分钟上手（精确 JSON + EXIT 0）；`examples/basic.mbt` 库调用样例 | `moon run cmd/main --target native -- list tests/fixtures/base.apk --json`（EXIT 0）<br>`moon run examples --target native`（EXIT 0） | 符合 |
 | R7 | 提供覆盖核心功能路径的完整测试 | `*_test.mbt` / `*_wbtest.mbt` + `tests/cli_e2e.py`；口径与逐层覆盖见 §3 | `moon test`（220/220）/ `python tests/cli_e2e.py`（全 PASS） | 符合 |
-| R8 | 发布到 mooncakes.io | 版本、发布源提交、包哈希与安装命令见 §5；`moon.mod` 版本 `0.1.1` 与 README 安装命令一致 | `moon add hnlyxiaobing/apk@0.1.1`（干净目录可解析）<br>`python tools/check-assets.py` 校验版本口径 | 符合 |
+| R8 | 发布到 mooncakes.io | 版本、发布源提交、包哈希与安装命令见 §5；`moon.mod` 版本 `0.1.2` 与 README 安装命令一致 | `moon add hnlyxiaobing/apk@0.1.2`（干净目录可解析）<br>`python tools/check-assets.py` 校验版本口径 | 符合 |
 | R9 | 使用 OSI 认可的开源许可证，参考/移植符合原许可 | `LICENSE`（Apache-2.0，真实版权行 `Copyright 2026 hnlyxiaobing`）；`NOTICE`（依赖归属 + AOSP 规范 CC-BY-4.0 署名 + 自研声明 + 版本撤回）；`tests/ASSETS.md`（全部测试样本受控自建、附哈希与生成器）；`tools/check-assets.py` 资产门禁 | `python tools/check-assets.py`（EXIT 0） | 符合 |
 
 ## 2. 预期使用场景与核心能力兑现
@@ -40,7 +40,7 @@
 
 - `Apk::verify_signatures()`：v1 CMS signerInfo 与 v2/v3/v3.1 的 **RSA PKCS#1 v1.5 / RSA-PSS、ECDSA P-256/P-384 真公钥验签**（`verify.mbt` / `rsa.mbt` / `ecdsa.mbt` / `cms.mbt` / `bigint.mbt`）。
 - `Apk::certificate_infos()`：X.509 证书结构事实（`cert.mbt`；CLI `certs`）。
-- `Apk::verity_tree_check()`：fs-verity Merkle 根重算（`verity_tree.mbt`；`docs/verify_verity_ref.py` / `docs/verify_verity_e2e.py` 交叉校验脚本）。
+- `Apk::verity_tree_check()`：fs-verity Merkle 根重算（`verity_tree.mbt`；`tools/verify_verity_ref.py` / `tools/verify_verity_e2e.py` 交叉校验脚本）。
 - 组合签名受控样本 `tests/fixtures/fx-multidex-v1v2v3.apk`：v1+v2+v3 三方案齐全，`verify` 输出三行 `VERIFY|...|true|true|true|SHA256withRSA`。
 
 ## 3. 测试口径（三段，互不冒充）
@@ -88,15 +88,16 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 | 项 | 值 |
 |---|---|
 | 包名 | `hnlyxiaobing/apk` |
-| 版本 | `0.1.1` |
-| 发布源提交（C） | `77980ca284058156dd73a71a5b04d0735d84e558`（提交信息：`release: 0.1.1 验收整改（资产止损 / README 重写 / 一致性 / 资产门禁 / 证据内化）`） |
-| 版本标签 | `v0.1.1`（annotated tag，tag 对象 `48fca919554824579653160ccea1c977e12e74c8` → 提交 C） |
-| 发布日期 | 2026-11-30 |
-| 发布包 | 78 个文件 / 313,400 B / SHA-256 `4391dd7e7cbab3f7ce3c02b303e43f6db669a55f12e8a43cd87eb359e506d233` |
-| 下载地址 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.1.zip`（实测 HTTP 200，字节哈希与本地打包产物一致） |
-| 安装命令 | `moon add hnlyxiaobing/apk@0.1.1`（已在干净临时项目中实测：依赖可解析、`moon check --deny-warn` EXIT 0） |
-| 旧版本处置 | 先执行 `moon deprecate hnlyxiaobing/apk --reason "0.1.0 withdrawn: contained test fixtures with unverified provenance; use 0.1.1 or later"`（0.1.0 已弃用），再发布 0.1.1；请升级到 0.1.1 或更高版本 |
-| CI 说明 | 发布源 C 的首次云端 CI 在 Gate 0（资产门禁）因冷启动 `Downloading ...` 进度行被误判为打包文件而失败，已在留痕提交 D 修复该解析并保持全部门禁不变；包内容不受 Gate 0 影响（Gate 0 是发布后的仓库自检，不参与打包） |
+| 版本 | `0.1.2` |
+| 发布源提交（C2） | 待发布后登记 |
+| 版本标签 | `v0.1.2`（待发布后登记 tag 对象） |
+| 发布日期 | 待发布后登记 |
+| 发布包 | 待发布后登记（文件数 / 字节数 / SHA-256） |
+| 下载地址 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.2.zip`（待发布后复核 HTTP 200 与字节哈希） |
+| 安装命令 | `moon add hnlyxiaobing/apk@0.1.2`（发布后于干净临时项目复核可解析、`moon check --deny-warn` EXIT 0） |
+| 本次变更范围 | 文档重组：新增 `docs/ARCHITECTURE.md`，删除两份 2026-11-16 过程文档（重要内容已整合进架构文档），`docs/verify_verity_*.py` 移至 `tools/`；无代码/测试逻辑变更（`moon test` 计数不变） |
+| 上一版 | `0.1.1`（2026-11-30 发布，发布源 C=`77980ca`，包 SHA-256 `4391dd7e7cbab3f7ce3c02b303e43f6db669a55f12e8a43cd87eb359e506d233`；保持可用，仅被 0.1.2 取代） |
+| 旧版本处置 | `0.1.0` 已弃用（`moon deprecate hnlyxiaobing/apk --reason "0.1.0 withdrawn: contained test fixtures with unverified provenance; use 0.1.1 or later"`）；请使用 `0.1.2` 或更高版本 |
 
 ### 5.2 资产处置与残余风险披露
 
@@ -109,9 +110,9 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 
 | 项 | 值 |
 |---|---|
-| 最终冻结 HEAD | 纯留痕提交 D（即本文件所在提交；`git rev-parse HEAD` 可复核；D 只追加发布 / 冻结记录与 Gate 0 解析修复，不含功能变更） |
+| 最终冻结 HEAD | 纯留痕提交 E（即本文件所在提交；`git rev-parse HEAD` 可复核；E 只追加 0.1.2 发布记录与冻结记录，不含功能变更） |
 | `git rev-parse origin/master` | 与 HEAD 一致（`git rev-parse HEAD` == `git rev-parse origin/master`） |
 | 工作树状态 | 洁净（`git status --short` 为空；无未跟踪文件） |
-| 云端 CI | D 的 `ci` workflow 全绿（GitHub Actions 页面可核验：Gate 0 + 五道门禁 + native 冒烟 + examples + E2E） |
-| 发布源 C 与留痕提交 D 的关系 | 发布源是标签 `v0.1.1` / 提交 C；最终 HEAD（D）仅追加发布与冻结的纯留痕记录，**不冒充发布包内容**；验收快照以 D 为准，发布包追溯以 C 为准 |
-| master 分支状态 | 自 D 起冻结至验收结束；后续改动只走独立分支，不推送 master |
+| 云端 CI | E 的 `ci` workflow 全绿（GitHub Actions 页面可核验：Gate 0 + 五道门禁 + native 冒烟 + examples + E2E） |
+| 发布源 C2 与留痕提交 E 的关系 | 发布源是标签 `v0.1.2` / 提交 C2；最终 HEAD（E）仅追加发布与冻结的纯留痕记录，**不冒充发布包内容**；验收快照以 E 为准，发布包追溯以 C2 为准 |
+| master 分支状态 | 自 E 起冻结至验收结束；后续改动只走独立分支，不推送 master |

@@ -1,5 +1,5 @@
-// W2 解压炸弹内存防线测试（docs/2026-11-16-container-trust-dev-plan.md W2；
-// docs/2026-11-16-test-system-design.md §4.1 P7 内存上界律、§6.1 F13 限额提取）。
+// W2 解压炸弹内存防线测试（W2 为历史工作包编号；内存防线口径见 docs/ARCHITECTURE.md §5.1）。
+// 内存上界律与限额提取的覆盖见 docs/ARCHITECTURE.md §6。
 //
 // 覆盖验收：T-W2-1 伪造声明尺寸 / 膨胀比样本返回 None（预检即拒，不 panic、不 raise）；
 // T-W2-2 边界 ±1 字节；T-W2-4 正常样本 `entry_capped` 与 `entry` 输出逐字节一致；

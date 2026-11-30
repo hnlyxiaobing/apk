@@ -456,7 +456,28 @@
 - **CI 修复（留痕提交 D）**：发布源 C 的首次云端 CI 在 Gate 0 失败——冷启动 runner 上 `moon package --list` 会把 `Downloading bobzhang/zip@0.1.2` 进度行输出到与清单相同的 stderr，被资产门禁误判为「未受版本控制的打包文件」。修复方式：`tools/check-assets.py` 增加固定进度前缀过滤（`Downloading` / `Using cached` / `Resolving` 等）与终端转义过滤，并抽出 `parse_package_list_output` 便于复核；门禁判据未放宽。该修复不改变发布包内容，包仍由 C 构建。
 - **冻结**：最终 HEAD 为纯留痕提交 D（只含发布记录、冻结记录与 Gate 0 解析修复），`git status --short` 为空、HEAD == `origin/master`、云端 CI 全绿；master 冻结至验收结束。
 
+## 2026-11-30 — 文档收敛：架构文档 + 脚本迁移（docs-only，0.1.2）
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-11-30 |
+| 工作包 | 文档维护：架构说明收敛 + 过程文档删除 + verity 交叉校验脚本迁移 |
+| 新增 pub 声明 | **无**（纯文档 / 脚本迁移；`pkg.generated.mbti` 零 diff；`moon test` 220/220 计数不变） |
+| 版本 | `0.1.2`（文档重组后重新发布，保持「发布包 = 快照」） |
+
+### 变更明细
+
+- **新增 `docs/ARCHITECTURE.md`**：一页式架构文档，整合原两份 2026-11-16 过程文档的现行有效内容——定位与六条正确性断言（A1–A6）、设计不变量（API 冻结 / 语义防火墙 / 依赖冻结 / 边界纯净 / 许可红线 / 门禁）、分层与模块地图、公开 API 与语义契约、关键算法口径（ZIP 与内存防线 / APK 签名 / fs-verity）、测试体系（L0–L5 + R、fixture 四类与许可红线、恒等式与元契约、当前计数）、构建与 CI 复验入口、文档维护规则。
+- **删除两份过程文档**：`docs/2026-11-16-container-trust-dev-plan.md`、`docs/2026-11-16-test-system-design.md`；其工作包编号（W1–W9、T-W*）作为**历史编号**保留在源码注释与本 CHANGELOG 旧条目中，语义以 `docs/ARCHITECTURE.md` 为准。
+- **脚本迁移**：`docs/verify_verity_ref.py`、`docs/verify_verity_e2e.py` → `tools/`（`git mv`，内容不变；移动后实跑均通过：Python 参考对照与端到端自洽检查）。
+- **引用清查与更新**：`apk.mbt`、`elf.mbt`、`apk_test.mbt`、`fixtures_test.mbt`、`integrity_test.mbt`、`l1_property_test.mbt`、`w2_memory_test.mbt` 中的文档引用改指 `docs/ARCHITECTURE.md`；`README.md` 增加架构文档入口；`docs/ACCEPTANCE.md` 的脚本路径与版本口径同步；`tools/check-assets.py` 把 `docs/ARCHITECTURE.md` 列入必备打包文件，并把 `2026-11-16` 加入打包清单禁用模式（防过程文档回流）。
+- **历史条目映射说明**：本文件 2026-11-16 ~ 2026-11-18 的旧条目中出现的「dev-plan」「test-system-design」及 `docs/verify_verity_*.py` 路径，分别指上述已删除 / 已迁移文件；旧条目保持原样不改写，现行内容见 `docs/ARCHITECTURE.md` 与 `tools/`。
+
+### 门禁
+
+`moon check --deny-warn` / `moon build` / `moon test`（220/220）/ `moon fmt --check` / `moon info`（两处 mbti 零 diff）/ native CLI / `examples` / `tests/cli_e2e.py`（PASS=53）/ `tools/check-assets.py`（含新增架构文档必备项）全部通过。
+
 ### 当前状态
 
-`moon test` 实测 **220/220** 全绿（2026-11-30 本机串行实测），另有 **7 个显式 `#skip`** 不计入通过数（口径见 `docs/ACCEPTANCE.md` §3）；`.mbti` 无漂移；`python tools/check-assets.py` 与 `python tests/cli_e2e.py` 全绿；当前发布版本 `0.1.1`（`0.1.0` 已弃用）。
+`moon test` 实测 **220/220** 全绿（2026-11-30 本机串行实测），另有 **7 个显式 `#skip`** 不计入通过数（口径见 `docs/ACCEPTANCE.md` §3）；`.mbti` 无漂移；`python tools/check-assets.py` 与 `python tests/cli_e2e.py` 全绿；当前发布版本 `0.1.2`（`0.1.1` 保持可用，`0.1.0` 已弃用）。
 

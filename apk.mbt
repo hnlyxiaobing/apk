@@ -1,7 +1,7 @@
 ///|
 /// APK 容器层解析库：ZIP 中央目录索引 + Android 专有结构定位。
 ///
-/// 契约决策（见 docs/2026-11-16-container-trust-dev-plan.md §1）：本库是「ZIP 目录 + 索引」，只产出原始字节、位置信息与
+/// 契约决策（见 docs/ARCHITECTURE.md §2）：本库是「ZIP 目录 + 索引」，只产出原始字节、位置信息与
 /// apk 自有值类型，不编排 `axml` / `dex` 的解析结果。这样 `apk` 对下游格式零知识，逆向入参可任意组合。
 /// 不解析 AXML / DEX 语义、不写签名、不打包、不修改 ZIP。签名侧分两层：
 /// `signatures()` / `signature_checks()` 只做**结构 + 摘要**校验；**真公钥验签**入口是
@@ -9,7 +9,7 @@
 /// 两者的字段语义差异见 `SignatureInfo` 与 `SignatureVerification`。
 ///
 /// ZIP 读取实现：EOCD / 中央目录 / local header 由本包解析（所有错误携带目录偏移或条目名），
-/// DEFLATE 解压复用文档授权依赖 `bobzhang/zip/deflate`（Apache-2.0，审计见 docs/2026-11-16-container-trust-dev-plan.md §1）。
+/// DEFLATE 解压复用文档授权依赖 `bobzhang/zip/deflate`（Apache-2.0，审计见 docs/ARCHITECTURE.md §2）。
 /// ZIP64 一律拒绝（`Zip64Unsupported`），符合 `ApkError` 契约。
 
 ///|

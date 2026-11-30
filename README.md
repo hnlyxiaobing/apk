@@ -8,6 +8,8 @@ APK 本质上是一个 ZIP，但里面藏着不少 Android 自己的规矩：签
 
 我们希望它做到三件事：读得准（畸形文件报错而不是崩溃）、读得省（按名字惰性取字节，不整包解压）、边界清楚（不解析 AXML/DEX 语义，不修改 APK，不反编译）。这样别的项目可以只依赖这一层，安心往上搭东西。
 
+模块划分、设计不变量与测试体系见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)；验收逐条自证见 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)。
+
 ## 能做什么
 
 - 按名字取条目、列出多 dex，兼容 aapt2 的裸对齐填充；遇到 ZIP64 直接拒绝。
@@ -25,7 +27,7 @@ APK 本质上是一个 ZIP，但里面藏着不少 Android 自己的规矩：签
 **作为库加到自己的项目：**
 
 ```bash
-moon add hnlyxiaobing/apk@0.1.1
+moon add hnlyxiaobing/apk@0.1.2
 ```
 
 **从源码跑起来（冷检出必须先 `moon update` 同步依赖索引）：**
@@ -114,7 +116,7 @@ moon info      # 之后两处 pkg.generated.mbti 不应有意外 diff
 
 ## 发布
 
-包在 mooncakes.io：`hnlyxiaobing/apk@0.1.1`，安装命令就是上面的 `moon add`。版本、对应提交与包哈希登记在 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)；版本历史见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)。
+包在 mooncakes.io：`hnlyxiaobing/apk@0.1.2`，安装命令就是上面的 `moon add`。版本、对应提交与包哈希登记在 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)；版本历史见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)。
 
 ---
 

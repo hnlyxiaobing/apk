@@ -10,7 +10,7 @@
 #      gen_w6 的 11 个 inline 签名样本必须通过生成器 --check。
 #   4. 不存在未登记的大型内嵌字节串（> 4 KiB）与非 NOTICE 声明的第三方二进制。
 #   5. `moon package --list` 打包清单只包含受版本控制的文件，且必须包含
-#      LICENSE / NOTICE / README.md / README.mbt.md / tests/ASSETS.md；不得包含
+#      LICENSE / NOTICE / README.md / README.mbt.md / tests/ASSETS.md / docs/ARCHITECTURE.md；不得包含
 #      已移除样本名、未跟踪文档或临时产物。
 #   6. 发布版本口径一致：moon.mod version == README 安装命令版本；readme 指向 README.md；
 #      LICENSE 有真实版权行；NOTICE 存在且非空。
@@ -382,12 +382,17 @@ def check_package_list(tracked: set[str]) -> None:
     else:
         ok(f"打包清单只包含受版本控制文件（{len(packaged)} 个）")
 
-    for required in ("LICENSE", "NOTICE", "README.md", "README.mbt.md", "tests/ASSETS.md", "moon.mod"):
+    for required in (
+        "LICENSE", "NOTICE", "README.md", "README.mbt.md", "tests/ASSETS.md",
+        "docs/ARCHITECTURE.md", "moon.mod",
+    ):
         if required not in packaged:
             fail(f"打包清单缺少必备文件：{required}")
     ok("打包清单包含 LICENSE / NOTICE / README / 资产账本 / moon.mod")
 
-    forbidden = ("tvshell", "2026-11-30", "__pycache__", ".pyc", "final_test.txt")
+    forbidden = (
+        "tvshell", "2026-11-16", "2026-11-30", "__pycache__", ".pyc", "final_test.txt",
+    )
     hits = [p for p in packaged if any(f in p.lower() for f in forbidden)]
     if hits:
         fail("打包清单包含已移除/临时产物：" + ", ".join(hits))
