@@ -10,7 +10,7 @@
 | # | 验收要求 | 仓库内证据 | 复现方式 | 判定 |
 |---|---|---|---|---|
 | R0 | 审核通过者无需提交表格，持续开发并上传 GitHub | `git log` 提交历史（跨 2026-11-07 → 2026-11-30，含里程碑与整改提交）；`.github/workflows/ci.yml` 云端运行 | `git log --oneline` / `git rev-parse HEAD` | 符合（见 §5 冻结留痕） |
-| R1 | MoonBit 为主要实现语言，`moonc` ≥ `1.0.0-rc1` | 根目录 42 个 `.mbt` 源码 + `cmd/main/`；`moon.mod`（`name = "hnlyxiaobing/apk"`，唯一依赖 `bobzhang/zip@0.1.2`）；§4 工具链实测留痕 | `moon version --all` / `moon build` | 符合 |
+| R1 | MoonBit 为主要实现语言，`moonc` ≥ `1.0.0-rc1` | 根目录 43 个 `.mbt` 源码（含 `examples/` 与测试文件） + `cmd/main/`；`moon.mod`（`name = "hnlyxiaobing/apk"`，唯一依赖 `bobzhang/zip@0.1.2`）；§4 工具链实测留痕 | `moon version --all` / `moon build` | 符合 |
 | R2 | GitHub 仓库公开可访问、提交记录清晰 | 公开仓库 `https://github.com/hnlyxiaobing/apk`；提交信息按 feat/fix/docs/test/ci 与工作包编号组织 | `git log --date=short --pretty=format:'%h %ad %s'` | 符合 |
 | R3 | 源码结构清晰、完成立项声明的核心功能 | 根包按领域命名（`apk/arsc/signature/elf/cert/cms/rsa/ecdsa/verify/verity/verity_tree`）；`cmd/main` CLI；`tests/`、`docs/`、`tools/`、`examples/` 职责分离；能力映射见 §2 | `moon check --deny-warn` / `moon test` | 符合 |
 | R4 | README 说明项目目标、安装方式、使用方法、示例并保证可复现 | `README.md`：定位与能力 / 安装（`moon add` + 冷检出 `moon update`）/ 五分钟上手（可复现示例）/ 命令行与验证 / 测试与 CI / 发布 | 按 README「五分钟上手」复制执行 | 符合 |
@@ -79,6 +79,8 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 
 说明：CI 安装官方 `latest` 工具链（官方 CDN 只分发 latest，版本化产物实测 403）；**五道门禁不报错即通过**，本机构建号仅作为仓库内静态证据记录，**不作为 CI 版本锁定或最低版本断言**。
 
+远端仓库元数据（2026-11-30 经 GitHub 公开 API 核验）：`private=false`、`visibility=public`、`language=MoonBit`、`license.spdx_id=Apache-2.0`、`default_branch=master`。
+
 ## 5. 发布、资产处置与冻结留痕
 
 ### 5.1 发布记录
@@ -87,12 +89,14 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 |---|---|
 | 包名 | `hnlyxiaobing/apk` |
 | 版本 | `0.1.1` |
-| 发布源提交（C） | 待发布后登记（见 §5.3） |
-| 版本标签 | `v0.1.1` |
-| 发布日期 | 待发布后登记 |
-| 发布包 SHA-256 | 待发布后登记 |
-| 安装命令 | `moon add hnlyxiaobing/apk@0.1.1` |
-| 旧版本处置 | `0.1.0` 因包含来源未核实的测试样本已弃用（`moon deprecate`），请升级到 `0.1.1` 或更高版本 |
+| 发布源提交（C） | `77980ca284058156dd73a71a5b04d0735d84e558`（提交信息：`release: 0.1.1 验收整改（资产止损 / README 重写 / 一致性 / 资产门禁 / 证据内化）`） |
+| 版本标签 | `v0.1.1`（annotated tag，tag 对象 `48fca919554824579653160ccea1c977e12e74c8` → 提交 C） |
+| 发布日期 | 2026-11-30 |
+| 发布包 | 78 个文件 / 313,400 B / SHA-256 `4391dd7e7cbab3f7ce3c02b303e43f6db669a55f12e8a43cd87eb359e506d233` |
+| 下载地址 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.1.zip`（实测 HTTP 200，字节哈希与本地打包产物一致） |
+| 安装命令 | `moon add hnlyxiaobing/apk@0.1.1`（已在干净临时项目中实测：依赖可解析、`moon check --deny-warn` EXIT 0） |
+| 旧版本处置 | 先执行 `moon deprecate hnlyxiaobing/apk --reason "0.1.0 withdrawn: contained test fixtures with unverified provenance; use 0.1.1 or later"`（0.1.0 已弃用），再发布 0.1.1；请升级到 0.1.1 或更高版本 |
+| CI 说明 | 发布源 C 的首次云端 CI 在 Gate 0（资产门禁）因冷启动 `Downloading ...` 进度行被误判为打包文件而失败，已在留痕提交 D 修复该解析并保持全部门禁不变；包内容不受 Gate 0 影响（Gate 0 是发布后的仓库自检，不参与打包） |
 
 ### 5.2 资产处置与残余风险披露
 
@@ -105,7 +109,9 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 
 | 项 | 值 |
 |---|---|
-| 最终冻结 HEAD | 待冻结后登记 |
-| `git rev-parse origin/master` | 待冻结后登记 |
-| 工作树状态 | 待冻结后登记 |
-| 发布源 C 与留痕提交 D 的关系 | 发布源是标签 `v0.1.1` / 提交 C；最终 HEAD（D）仅追加发布与冻结的纯留痕记录，**不冒充发布包内容** |
+| 最终冻结 HEAD | 纯留痕提交 D（即本文件所在提交；`git rev-parse HEAD` 可复核；D 只追加发布 / 冻结记录与 Gate 0 解析修复，不含功能变更） |
+| `git rev-parse origin/master` | 与 HEAD 一致（`git rev-parse HEAD` == `git rev-parse origin/master`） |
+| 工作树状态 | 洁净（`git status --short` 为空；无未跟踪文件） |
+| 云端 CI | D 的 `ci` workflow 全绿（GitHub Actions 页面可核验：Gate 0 + 五道门禁 + native 冒烟 + examples + E2E） |
+| 发布源 C 与留痕提交 D 的关系 | 发布源是标签 `v0.1.1` / 提交 C；最终 HEAD（D）仅追加发布与冻结的纯留痕记录，**不冒充发布包内容**；验收快照以 D 为准，发布包追溯以 C 为准 |
+| master 分支状态 | 自 D 起冻结至验收结束；后续改动只走独立分支，不推送 master |

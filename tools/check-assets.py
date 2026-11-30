@@ -324,6 +324,32 @@ def check_inline_registry(registry: dict[str, str]) -> None:
             fail(f"ASSETS.md 登记了不存在的 inline 样本：{name}")
 
 
+NOISE_PREFIXES = (
+    "Running", "Finished", "Check passed", "Package to",
+    "Downloading", "Using cached", "Resolving", "Updating", "Updated",
+    "Fetching", "Installing", "Building", "warning:", "Warning:",
+)
+
+
+def parse_package_list_output(text: str) -> list[str]:
+    """从 `moon package --list` 的合并输出解析打包文件清单。
+
+    moon 把清单与进度行都写到 stderr（非 tty 时 stdout 为空），冷启动 runner 还会
+    打印 `Downloading <pkg>` 等进度行；此处按固定噪声前缀与终端转义过滤。
+    """
+    packaged = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith(NOISE_PREFIXES):
+            continue
+        if "\x1b" in line:  # 终端颜色转义
+            continue
+        if line.startswith(("panic", "error:", "Error:")):
+            raise RuntimeError(f"moon package --list 输出异常：{line}")
+        packaged.append(line.replace("\\", "/"))
+    return packaged
+
+
 def check_package_list(tracked: set[str]) -> None:
     """§5：打包清单洁癖与必备文件。"""
     proc = subprocess.run(
@@ -337,19 +363,15 @@ def check_package_list(tracked: set[str]) -> None:
     if proc.returncode != 0:
         fail(f"moon package --list 失败（rc={proc.returncode}）：{proc.stderr}")
         return
-    noise_prefixes = ("Running", "Finished", "Check passed", "Package to", "warning:", "Warning:")
-    packaged = []
-    # moon 把 `package --list` 的清单写到 stderr（检测到非 tty 时 stdout 为空），
-    # 因此两路输出合并后按噪声前缀过滤；遇到 `Package to <zip>` 行即清单结束。
     combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
-    for line in combined.splitlines():
-        line = line.strip()
-        if not line or line.startswith(noise_prefixes):
-            continue
-        if line.startswith(("panic", "error:", "Error:")):
-            fail(f"moon package --list 输出异常：{line}")
-            return
-        packaged.append(line.replace("\\", "/"))
+    try:
+        packaged = parse_package_list_output(combined)
+    except RuntimeError as exc:
+        fail(str(exc))
+        return
+    if not packaged:
+        fail("moon package --list 未解析出任何文件（输出格式可能变化）")
+        return
     if not packaged:
         fail("moon package --list 未解析出任何文件（输出格式可能变化）")
         return

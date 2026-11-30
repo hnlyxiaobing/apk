@@ -436,6 +436,26 @@
 
 `python tools/check-assets.py`（37 项全过）/ `moon check --deny-warn` / `moon build` / `moon test`（220/220，7 个显式 `#skip` 不计入）/ `moon fmt --check` / `moon info`（两处 mbti 零 diff）/ native CLI 冒烟 / `moon run examples --target native` / `python tests/cli_e2e.py`（PASS=53, FAIL=0）全部通过。
 
+## 2026-11-30 — 0.1.1 发布 / 0.1.0 弃用 / 验收冻结留痕
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-11-30 |
+| 工作包 | WS-2 S2-4 旧版弃用；WS-4 发布与下载复核；WS-6 最终复验与冻结 |
+| 新增 pub 声明 | **无**（版本元数据、发布记录与门禁修复） |
+| 发布源提交 | `77980ca284058156dd73a71a5b04d0735d84e558`（commit C），标签 `v0.1.1` |
+| 发布包 | `hnlyxiaobing/apk@0.1.1`，78 个文件 / 313,400 B / SHA-256 `4391dd7e7cbab3f7ce3c02b303e43f6db669a55f12e8a43cd87eb359e506d233` |
+| 下载复核 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.1.zip` → HTTP 200，包内字节哈希与本地打包产物一致；包含 LICENSE / NOTICE / README / docs/ACCEPTANCE.md / tests/ASSETS.md，不含已移除样本 |
+| 安装复核 | 干净临时项目中 `moon add hnlyxiaobing/apk@0.1.1` 成功，`moon check --deny-warn` EXIT 0 |
+
+### 本次发布动作
+
+- **旧版弃用（先于发布）**：`moon deprecate hnlyxiaobing/apk --reason "0.1.0 withdrawn: contained test fixtures with unverified provenance; use 0.1.1 or later"`，0.1.0 已被弃用；随后发布的 0.1.1 默认不受弃用影响。
+- **发布**：在 P0 全部完成、门禁全绿、工作树洁净后，从提交 C（标签 `v0.1.1`）执行 `moon publish --dry-run`（Server status 202 Accepted）→ `moon publish`（Server status 200 OK）。
+- **下载复核**：直接 GET 新包并解包核对文件清单与 SHA-256，不使用 HEAD 请求判断存在性（CDN 对 HEAD 返回 404 不代表包不存在）。
+- **CI 修复（留痕提交 D）**：发布源 C 的首次云端 CI 在 Gate 0 失败——冷启动 runner 上 `moon package --list` 会把 `Downloading bobzhang/zip@0.1.2` 进度行输出到与清单相同的 stderr，被资产门禁误判为「未受版本控制的打包文件」。修复方式：`tools/check-assets.py` 增加固定进度前缀过滤（`Downloading` / `Using cached` / `Resolving` 等）与终端转义过滤，并抽出 `parse_package_list_output` 便于复核；门禁判据未放宽。该修复不改变发布包内容，包仍由 C 构建。
+- **冻结**：最终 HEAD 为纯留痕提交 D（只含发布记录、冻结记录与 Gate 0 解析修复），`git status --short` 为空、HEAD == `origin/master`、云端 CI 全绿；master 冻结至验收结束。
+
 ### 当前状态
 
 `moon test` 实测 **220/220** 全绿（2026-11-30 本机串行实测），另有 **7 个显式 `#skip`** 不计入通过数（口径见 `docs/ACCEPTANCE.md` §3）；`.mbti` 无漂移；`python tools/check-assets.py` 与 `python tests/cli_e2e.py` 全绿；当前发布版本 `0.1.1`（`0.1.0` 已弃用）。
