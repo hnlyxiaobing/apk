@@ -89,12 +89,12 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 |---|---|
 | 包名 | `hnlyxiaobing/apk` |
 | 版本 | `0.1.2` |
-| 发布源提交（C2） | 待发布后登记 |
-| 版本标签 | `v0.1.2`（待发布后登记 tag 对象） |
-| 发布日期 | 待发布后登记 |
-| 发布包 | 待发布后登记（文件数 / 字节数 / SHA-256） |
-| 下载地址 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.2.zip`（待发布后复核 HTTP 200 与字节哈希） |
-| 安装命令 | `moon add hnlyxiaobing/apk@0.1.2`（发布后于干净临时项目复核可解析、`moon check --deny-warn` EXIT 0） |
+| 发布源提交（C2） | `c16d7746fcdfe83a3a780430f721dd4cedad771a`（提交信息：`docs: 收敛架构文档并迁移 verity 脚本（0.1.2，删除两份 2026-11-16 过程文档）`） |
+| 版本标签 | `v0.1.2`（annotated tag，tag 对象 `57420f3c450d1ff10d3f0f20711ec69817568604` → 提交 C2） |
+| 发布日期 | 2026-11-30 |
+| 发布包 | 77 个文件 / 297,657 B / SHA-256 `f7409f79d6f82fc9b4f7fa3c9cb8a01f0a1a4a31d7f37194991eac6f2c0d31fc` |
+| 下载地址 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.2.zip`（实测 HTTP 200；包内字节哈希与本地打包产物一致） |
+| 安装命令 | `moon add hnlyxiaobing/apk@0.1.2`（已在干净临时项目中实测：依赖可解析、`moon check --deny-warn` EXIT 0） |
 | 本次变更范围 | 文档重组：新增 `docs/ARCHITECTURE.md`，删除两份 2026-11-16 过程文档（重要内容已整合进架构文档），`docs/verify_verity_*.py` 移至 `tools/`；无代码/测试逻辑变更（`moon test` 计数不变） |
 | 上一版 | `0.1.1`（2026-11-30 发布，发布源 C=`77980ca`，包 SHA-256 `4391dd7e7cbab3f7ce3c02b303e43f6db669a55f12e8a43cd87eb359e506d233`；保持可用，仅被 0.1.2 取代） |
 | 旧版本处置 | `0.1.0` 已弃用（`moon deprecate hnlyxiaobing/apk --reason "0.1.0 withdrawn: contained test fixtures with unverified provenance; use 0.1.1 or later"`）；请使用 `0.1.2` 或更高版本 |

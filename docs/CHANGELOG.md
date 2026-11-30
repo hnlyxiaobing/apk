@@ -477,6 +477,25 @@
 
 `moon check --deny-warn` / `moon build` / `moon test`（220/220）/ `moon fmt --check` / `moon info`（两处 mbti 零 diff）/ native CLI / `examples` / `tests/cli_e2e.py`（PASS=53）/ `tools/check-assets.py`（含新增架构文档必备项）全部通过。
 
+## 2026-11-30 — 0.1.2 发布（docs-only 重新发布）
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-11-30 |
+| 工作包 | 架构文档收敛后的重新发布与冻结留痕（WS-4 同类流程） |
+| 新增 pub 声明 | **无**（纯文档 / 脚本迁移；220/220 测试计数不变） |
+| 发布源提交（C2） | `c16d7746fcdfe83a3a780430f721dd4cedad771a`，标签 `v0.1.2`（annotated tag 对象 `57420f3c450d1ff10d3f0f20711ec69817568604`） |
+| 发布包 | `hnlyxiaobing/apk@0.1.2`：77 个文件 / 297,657 B / SHA-256 `f7409f79d6f82fc9b4f7fa3c9cb8a01f0a1a4a31d7f37194991eac6f2c0d31fc` |
+| 下载复核 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.2.zip` → HTTP 200；包内字节哈希与本地打包产物一致；含 `docs/ARCHITECTURE.md`，不含两份过程文档、`2026-11-16` 或 `tvshell` 残留 |
+| 安装复核 | 干净临时项目中 `moon add hnlyxiaobing/apk@0.1.2` 成功，`moon check --deny-warn` EXIT 0 |
+| 旧版状态 | `0.1.1` 保持可用（仅被 0.1.2 取代）；`0.1.0` 已弃用 |
+
+### 动作
+
+- 门禁全绿后从 C2（标签 `v0.1.2`）执行 `moon publish --dry-run`（202 Accepted）→ `moon publish`（200 OK）。
+- 直接 GET 新包并解包核对清单与 SHA-256；不使用 HEAD 请求判断存在性（CDN 对 HEAD 返回 404 不代表包不存在）。
+- 最终 HEAD 为纯留痕提交 E（只含本次发布与冻结记录），工作树洁净、HEAD == `origin/master`、云端 CI 全绿；master 冻结至验收结束。
+
 ### 当前状态
 
 `moon test` 实测 **220/220** 全绿（2026-11-30 本机串行实测），另有 **7 个显式 `#skip`** 不计入通过数（口径见 `docs/ACCEPTANCE.md` §3）；`.mbti` 无漂移；`python tools/check-assets.py` 与 `python tests/cli_e2e.py` 全绿；当前发布版本 `0.1.2`（`0.1.1` 保持可用，`0.1.0` 已弃用）。
