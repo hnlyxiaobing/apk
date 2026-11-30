@@ -134,7 +134,7 @@ Gate 1  moon check --deny-warn
 Gate 2  moon build
 Gate 3  moon test
 Gate 4  moon fmt --check
-Gate 5  moon info && git diff --exit-code -- pkg.generated.mbti cmd/main/pkg.generated.mbti
+Gate 5  moon info && git diff --exit-code -- pkg.generated.mbti cmd/main/pkg.generated.mbti examples/pkg.generated.mbti
 增强    native CLI 冒烟（list --json 可解析）+ moon run examples --target native + python3 tests/cli_e2e.py
 ```
 

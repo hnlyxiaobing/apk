@@ -2,6 +2,18 @@
 
 > 本目录自 2026-11-16（M0）建立，登记每个工作包合入：日期 / 工作包 / 新增 pub 声明清单 / 快照 diff 结论 / 测试增量。
 
+## 2026-11-30 · 0.1.3 发布记录（文档口径一致性修复）
+
+| 项 | 值 |
+|---|---|
+| 发布源提交 | `c46d99b34f303edb2338b4c2dcbae2802a96dbbd`（`chore(release): bump version to 0.1.3`），标签 `v0.1.3`（tag 对象 `e97ab7fbcaf6d1204caf260e93b2c801d502a11a`） |
+| 发布包 | `hnlyxiaobing/apk@0.1.3`：77 文件 / 298,544 B / SHA-256 `8348e4ebeae02a314b5014dba4f4953fbce115b908eb62dd7620a8d5bc1e0a43` |
+| 下载复核 | GET `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.3.zip` → HTTP 200；下载包与本地 `moon publish` 产物 SHA-256 逐字节一致 |
+| 安装复核 | 干净临时项目 `moon add hnlyxiaobing/apk@0.1.3` 解析到 0.1.3，EXIT 0 |
+| 变更范围 | 签名结论字段口径一致性修复（`README.md` / `docs/ARCHITECTURE.md` / `signature.mbt` 注释）、CI Gate 5 纳入 `examples/pkg.generated.mbti`、旧版残余风险披露精确化；无公开 API / 测试逻辑变更（`moon test` 220/220 不变） |
+| 旧版状态 | 0.1.2 / 0.1.1 保持可用；0.1.0 已弃用（直链仍可下载的风险已在 `docs/ACCEPTANCE.md` 如实披露） |
+| 冻结 | 最终 HEAD 为纯留痕提交（发布源始终为 `v0.1.3` / `c46d99b`）；HEAD == origin/master；工作树洁净 |
+
 ## 2026-11-16 — M0 工作包
 
 | 项 | 值 |

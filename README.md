@@ -105,7 +105,7 @@ moon check --deny-warn
 moon build
 moon test
 moon fmt --check
-moon info      # 之后两处 pkg.generated.mbti 不应有意外 diff
+moon info      # 之后三处 pkg.generated.mbti（根 / cmd/main / examples）不应有意外 diff
 ```
 
 ## 测试与持续集成
