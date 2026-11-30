@@ -4,9 +4,10 @@
 /// 边界：APK Signing Block 中 ID 0x42726577 的块在 AOSP 中用作对齐填充（padding），
 /// 不承载结构化 verity 参数（fs-verity Merkle 树参数在 v4 .idsig 文件中）。
 /// 本模块按开发文档 W5 方针实现：块识别 + 原始字节保存 + 尽力解析声明字段；
-/// 树重算挂 `#skip` 显式缺口。
+/// 本模块**不做**树重算，`VerityInfo::tree_recomputed_ok` 在该结构里恒为 `false`。
+/// fs-verity Merkle 根重算入口是 `Apk::verity_tree_check()`（见 verity_tree.mbt）。
 ///
-/// 非目标：不做 Merkle 树重算、不做 v4 .idsig 解析、不做安装语义。
+/// 非目标：不做 v4 .idsig 解析、不做安装语义。
 
 ///|
 #derive(Debug)
@@ -26,8 +27,9 @@ pub(all) struct VerityInfo {
   root_hash_hex : String
   /// 块内声明的树尺寸（字节）；0 = 未声明。
   tree_size : UInt64
-  /// 是否已重算 Merkle 树并与声明一致。
-  /// 本模块不做树重算，恒为 false（#skip 缺口）。
+  /// 该结构是否已重算 Merkle 树并与声明一致。
+  /// 本结构只承载块识别结果，该字段恒为 false；
+  /// 树重算结论见 `Apk::verity_tree_check()`（`VerityTreeCheck`，见 verity_tree.mbt）。
   tree_recomputed_ok : Bool
 }
 
@@ -39,7 +41,7 @@ pub extend VerityInfo with Debug::{to_repr}
 ///
 /// 遍历 APK Signing Block 的 ID-value 对，找到 verity 块后尽力解析声明字段；
 /// 所有解析失败以缺省值表示（不 raise、不 panic），由调用方决定如何使用。
-/// 树重算恒不执行，`tree_recomputed_ok` 恒为 false。
+/// 本结构不执行树重算，`tree_recomputed_ok` 恒为 false；树重算请用 `Apk::verity_tree_check()`。
 pub fn Apk::verity(self : Apk) -> VerityInfo? raise ApkError {
   let sb = match self.signing_block_off {
     Some(o) => o.to_int()

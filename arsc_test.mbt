@@ -580,12 +580,12 @@ test "arsc real fixture fx-multidex matches aapt2 dump resources" {
 }
 
 ///|
-/// 空资源表（tvshell/base 的 40 字节 arsc）：完整展开应成功且 0 包。
-test "arsc parses empty tables from real fixtures" {
+/// 空资源表（受控自建 40 字节 arsc）：完整展开应成功且 0 包。
+test "arsc parses empty tables from controlled fixtures" {
   for
     apk in [
-      @apk.Apk::open(fixture_tvshell_apk()),
       @apk.Apk::open(fixture_base_apk()),
+      @apk.Apk::open(fixture_fx_multidex_v1v2v3_apk()),
     ] {
     let t = match apk.resource_table_full() {
       Some(t) => t

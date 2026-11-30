@@ -1,0 +1,33 @@
+NOTICE — hnlyxiaobing/apk
+
+本文件随分发保留第三方归属与许可说明。项目主体采用 Apache License 2.0，
+Copyright 2026 hnlyxiaobing。完整许可文本见 LICENSE。
+
+1. 依赖：bobzhang/zip@0.1.2
+   项目：https://github.com/bobzhang/zip.mbt
+   许可：Apache License 2.0（随其发行包提供 LICENSE）
+   使用：仅通过 moon.mod 声明依赖并复用其 deflate 解压实现；未复制、未修改其源码，
+         其源码不在本仓库内，由包管理器解析。
+   归属：以其 LICENSE 中的版权声明为准。
+
+2. 规范参考：Android Open Source Project (AOSP)
+   本库按 AOSP 公开的「格式规范与字段语义」独立实现，未复制 AOSP 源代码。
+   - APK Signature Scheme v2 / v3 / v3.1、APK Signing Block、apk-verity
+     参考页：https://source.android.com/docs/security/features/apksigning
+     文档许可：CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+     署名：Android Open Source Project；仅参考文档，未修改文档本身。
+   - resources.arsc 二进制布局（ResourceTypes.h / LoadedArsc.cpp 所述）
+     参考：https://android.googlesource.com/platform/frameworks/base/
+     代码许可：Apache-2.0；仅参考公开布局定义，未复制实现代码。
+   本库中的解析、验签、证书结构读取与 Merkle 树重算均为本项目独立实现。
+
+3. 测试样本
+   tests/fixtures/ 下所有二进制样本均由本仓库测试生成器（tests/fixtures/gen_*.py）
+   确定性合成或由项目用 Android build-tools 受控构建，逐字节可复现/哈希登记在
+   tests/ASSETS.md，按 Apache-2.0 随本仓库分发；不包含任何第三方 APK、二进制或证书。
+   tests/fixtures/fx-multidex-v1v2v3.apk 等签名样本使用内嵌的**仅测试用**固定 RSA
+   私钥自签固定测试证书，绝不可用于任何真实用途。
+
+4. 版本撤回
+   0.1.0 因包含来源未核实的测试样本已弃用并撤回分发，请升级到 0.1.1 或更高版本。
+   详见 docs/CHANGELOG.md 与 docs/ACCEPTANCE.md。

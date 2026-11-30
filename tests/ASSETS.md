@@ -1,35 +1,34 @@
-# tests/ASSETS.md — fixture 哈希登记
+# tests/ASSETS.md — fixture 哈希登记与许可账本
 
-> 本文件登记 `tests/fixtures/` 下全部样本的 SHA-256，作为黄金记录与许可红线的账本。
-> 建立：2026-11-16 ｜ 口径：任何 fixture 变更须同步更新本表；哈希与黄金记录绑定（防「样本漂移假绿」）。
-> 纪律：新增许可不明的第三方样本禁入库；存量来源待核样本属待清理债务，未清权前不得随分发，也不得追认为自产。
+> 本文件登记 `tests/fixtures/` 下全部二进制样本与测试源码内嵌样本的 SHA-256，作为黄金记录与许可红线的账本。
+> 建立：2026-11-16 ｜ 最近复核：2026-11-30 ｜ 校验命令：`python tools/check-assets.py`（CI Gate 0）。
+> 纪律：**本仓库全部 fixture 均为受控自建**（项目用 Android build-tools 受控构建，或由本仓库生成器确定性合成），
+> 不含任何第三方 APK / 二进制 / 证书；新增二进制样本必须同时提供生成器或逐字节可复现依据与权利声明，
+> 否则不入库、不随分发。任何 fixture 变更须同步更新本表哈希与内嵌字节，禁止只改黄金不改哈希。
 
-## 现状（2026-11-27 复核 8 件）
+## 1. 独立文件样本（`tests/fixtures/*.apk`、`*.so`）
 
-| 文件名 | SHA-256 | 大小 (B) | 来源口径 |
-|---|---|---|---|
-| `base.apk` | `d5824d09a5e9e3d6109d9298e72a9887566d35b9a8f89a56de124d53af0a94c3` | 1179 | 受控自建 |
-| `fx-multidex-unsigned.apk` | `a3578b414cfc15bed61c999b30e185d5c2ae1385924b818fdc3f57db257fa2e7` | 6058 | 受控自建 |
-| `fx-multidex-v1.apk` | `a046c50eaa5c654c6be8c892a3af1ce10a5818867b0a5a1b02151004e4a2fd72` | 8070 | 受控自建 |
-| `fx-multidex-v2v3.apk` | `e2a736c749636ea6f09172ed56eed43bd37dd6efa816ad48775e419a85b4eb2b` | 12550 | 受控自建 |
-| `tvshell-debug.apk` | `24fa4f0be0731806612dafc486af3ecd5978bf22bb8272314ffc62a6b1492093` | 21208 | **来源待核** |
-| `tvshell-debug.resources.arsc` | `1fa3cb291285348ec1b33c85e7317d989467707f4791c4e5302f2d312d1e18c8` | 40 | **来源待核** |
-| `w7-arm64-v8a.so` | `b592662c7ff2744cbaa8392ed1a2de2616af0e6424958d4e3513e9d67e11118d` | 510 | 受控自建（`gen_elf_fixtures.py`） |
-| `w7-libs.apk` | `b9c3e80d2e6630e355febd33ab1e64ef8b26d3f1b3222cb1664b3e55c79c296b` | 798 | 受控自建（`gen_elf_fixtures.py`） |
+| 文件名 | SHA-256 | 大小 (B) | 来源口径 | 生成 / 复核 |
+|---|---|---|---|---|
+| `base.apk` | `d5824d09a5e9e3d6109d9298e72a9887566d35b9a8f89a56de124d53af0a94c3` | 1179 | 受控自建 | 项目用 Android build-tools 受控构建；哈希 + 内嵌字节双绑定 |
+| `fx-multidex-unsigned.apk` | `a3578b414cfc15bed61c999b30e185d5c2ae1385924b818fdc3f57db257fa2e7` | 6058 | 受控自建 | 项目用 Android build-tools 受控构建；哈希 + 内嵌字节双绑定 |
+| `fx-multidex-v1.apk` | `a046c50eaa5c654c6be8c892a3af1ce10a5818867b0a5a1b02151004e4a2fd72` | 8070 | 受控自建 | 项目用 Android build-tools 受控构建；哈希 + 内嵌字节双绑定 |
+| `fx-multidex-v2v3.apk` | `e2a736c749636ea6f09172ed56eed43bd37dd6efa816ad48775e419a85b4eb2b` | 12550 | 受控自建 | 项目用 Android build-tools 受控构建；哈希 + 内嵌字节双绑定 |
+| `fx-multidex-v1v2v3.apk` | `706a8d6ed1f028d751f7afad580aa73767236e6c1fd273eb7a56a91bf9d40308` | 5601 | 受控自建（纯标准库确定性合成） | `python tests/fixtures/gen_w6_fixtures.py --write-file-fixtures`；复核 `--check-file-fixtures` |
+| `w7-arm64-v8a.so` | `b592662c7ff2744cbaa8392ed1a2de2616af0e6424958d4e3513e9d67e11118d` | 510 | 受控自建（纯 Python 确定性合成） | `python tests/fixtures/gen_elf_fixtures.py`（`tools/check-assets.py` 内存复算比对） |
+| `w7-libs.apk` | `b9c3e80d2e6630e355febd33ab1e64ef8b26d3f1b3222cb1664b3e55c79c296b` | 798 | 受控自建（纯 Python 确定性合成） | `python tests/fixtures/gen_elf_fixtures.py`（`tools/check-assets.py` 内存复算比对） |
 
-来源口径说明：
-- 「受控自建」= 由本仓库测试生成器/脚本构造，Apache-2.0，可复现。
-- 「来源待核」= 现有真实形态样本，来源未核实；**不追认为自产**，在来源核实前仅用于既有 L2 受控差分，不扩大其用途。
-- W7 轨 A 的 `w7-arm64-v8a.so` / `w7-libs.apk` 由 `tests/fixtures/gen_elf_fixtures.py` 确定性合成（纯 Python 手工字节，无工具链依赖），Apache-2.0，可复现；嵌入在 `w7_test.mbt` 的内嵌字节与其逐字节一致。
+说明：`gen_w6_fixtures.py` 与 `gen_elf_fixtures.py` 均为**纯 Python 标准库**脚本，
+可在只装 Python 3 的环境（含 CI）逐字节重放；生成器输出与上表哈希不一致即视为资产漂移，门禁失败。
 
-## W6 inline 签名样本（`verify_wbtest.mbt` 内嵌，2026-11-18 实测 11 件）
+## 2. W6 inline 签名样本（`verify_wbtest.mbt` 内嵌，11 件）
 
-> 这些样本不是独立文件，而是以十六进制内嵌在 `verify_wbtest.mbt` 的
-> `fixture_apk_*()` 中；下表哈希对「字节串本身」计算，口径为内嵌字节。
-> 生成器：`tests/fixtures/gen_w6_fixtures.py`（Python 标准库 + `cryptography`，
-> 固定测试私钥 `TEST_KEY_PEM`，确定性；PSS 使用固定 salt = hLen）。
-> 校验命令：`python tests/fixtures/gen_w6_fixtures.py --check verify_wbtest.mbt`
-> （逐字节一致才返回 0）。来源口径：**受控自建**（Apache-2.0，可复现）。
+> 这些样本不是独立文件，而是以后缀十六进制内嵌在 `verify_wbtest.mbt` 的 `fixture_apk_*()` 中；
+> 下表哈希对「字节串本身」计算，口径为内嵌字节。
+> 生成器：`tests/fixtures/gen_w6_fixtures.py`（纯 Python 标准库，固定测试私钥 `TEST_KEY_PEM`，
+> 确定性；PSS 使用固定 salt = hLen）。
+> 校验命令：`python tests/fixtures/gen_w6_fixtures.py --check verify_wbtest.mbt`（逐字节一致才返回 0）。
+> 来源口径：**受控自建**（Apache-2.0，可复现）。
 
 | 名称（inline 函数） | SHA-256 | 大小 (B) |
 |---|---|---|
@@ -45,8 +44,18 @@
 | `fixture_apk_v1_bad` | `fc2446062b6a0564086ec846727faf77d0abab8c857abaf04079a225690d2a29` | 2102 |
 | `fixture_apk_v1_noattr` | `a6ea6f4a2dabdb5af46d5b355a57a1e957bf8e8d33bd29f6a034c1b7c4f7abdc` | 1931 |
 
-## 变更规则
+## 3. 源码内嵌的文件样本副本
 
-1. 新增 fixture 必须先核来源、再登记哈希，与黄金记录同提交。
-2. 任何 fixture 字节变更（含重生成）须同步更新本表，禁止只改黄金不改哈希。
-3. 真实第三方样本（F-D 类）只在 `tests/local_real_diff.py`（W7 轨 B）中以工作区外路径 + 本表登记哈希形式承载，永不入库。
+| 内嵌位置 | 对应文件样本 | 要求 |
+|---|---|---|
+| `fixtures_test.mbt` 的 `FIXTURE-BEGIN/END` 块（`base.apk` / `fx-multidex-unsigned.apk` / `fx-multidex-v1.apk` / `fx-multidex-v2v3.apk`） | 同名列于 §1 | 内嵌字节与文件样本逐字节一致（`tools/check-assets.py` 校验） |
+| `fixtures_combined_test.mbt` 的 `FIXTURE-BEGIN/END` 块 | `fx-multidex-v1v2v3.apk` | 同上 |
+| `w7_test.mbt` 的 `w7_fixture_so()` | `w7-arm64-v8a.so` | 同上；生成器可逐字节复现 |
+| `verify_wbtest.mbt` 的 `fixture_apk_*()` | 无独立文件（见 §2） | 生成器 `--check` 逐字节复现 |
+
+## 4. 变更规则
+
+1. 新增 fixture 必须先核对权利来源（默认只允许本项目自建），再登记哈希与内嵌字节，与黄金记录同提交。
+2. 任何 fixture 字节变更（含重生成）须同步更新本表、内嵌字节与 golden；禁止只改黄金不改哈希。
+3. 外部真实第三方样本**永不入库、不入 CI、不进发布包、不登记进本表**；如需一次性核对，只允许在仓库外路径只读运行并保留在仓库外。
+4. `python tools/check-assets.py` 为资产与打包清单门禁（CI Gate 0）；它同时校验本表哈希、内嵌字节一致性、生成器可复现性与 `moon package --list` 清单洁癖。

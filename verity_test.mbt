@@ -1,5 +1,6 @@
 ///|
-/// W5 verity 签名块测试（T-W5-1 / T-W5-4；T-W5-2/3 #skip —— 树重算未实现）。
+/// W5 verity 签名块测试（T-W5-1 / T-W5-4）。
+/// 树重算覆盖由 `verity_tree_test.mbt` / `verity_tree_wbtest.mbt` 提供（`Apk::verity_tree_check`）。
 /// 测试工具（build_zip / sig_block_of / zspec / push_u32 / push_u64_small）来自同
 /// 测试包的 apk_test.mbt；fixture 加载来自 fixtures_test.mbt。
 
@@ -58,16 +59,4 @@ test "T-W5-4b: verity block with structured data (parse attempt)" {
   assert_eq(info.root_hash_hex, "72687368")
   assert_eq(info.tree_size, 0UL)
   assert_eq(info.tree_recomputed_ok, false)
-}
-
-///|
-/// T-W5-2: #skip —— 树重算未实现（需 AOSP 布局核实 + fs-verity Merkle 树实现）。
-test "T-W5-2 tree recomputation (skip: not implemented)" {
-  // #skip: 树重算依赖 AOSP fs-verity Merkle 树布局核实，本模块只交付块识别。
-}
-
-///|
-/// T-W5-3: #skip —— 树重算未实现。
-test "T-W5-3 tampered content detection (skip: not implemented)" {
-  // #skip: 同上，树重算未实现。
 }

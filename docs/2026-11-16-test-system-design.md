@@ -70,7 +70,7 @@ R  真实样本本地 runner    —— 工作区外样本 + SHA-256 门禁 + 显
 - ZIP：stored/deflate 条目、多 dex、`lib/<abi>/` 目录、签名块注入、裸对齐填充（1–3 B）、坏 CRC（`bad_crc` 已有）、ZIP64 标记、加密位、未知压缩方法、声明尺寸伪造（W2 需要：`declared_size_override`）、local/CD 尺寸不一致；
 - 签名：v1 MANIFEST/.SF/PKCS#7 结构壳（SHA-256 已有，W4 增 SHA-512）、v2/v3/v3.1 signer 序列（含 SHA-512 摘要 ID）、verity 块（W5）、畸形长度前缀；
 - ELF：ELF32/64 × 4 ABI e_machine、DT_NEEDED/dynsym/strtab、`Java_*` 与 `_kDart*` 符号（含 st_value 可控，W8 对账需要）、strip 节头表变体；
-- arsc：package/typeSpec/type/bag/三种 offset 编码最小件（既有 `tvshell-debug.resources.arsc` + 程序化构造）。
+- arsc：package/typeSpec/type/bag/三种 offset 编码最小件（受控自建 40 B 空资源表 + 程序化构造）。
 
 ## 4. L1 性质与变异测试（新增，A1/A2/A4 的主力）
 

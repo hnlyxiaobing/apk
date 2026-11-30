@@ -30,11 +30,12 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 
 # 受控样本：(路径, 期望本库结论，是否纳入 apksigner 硬对账)
-# real v1 / real v2v3 / tvshell-debug 来自 tests/ASSETS.md 登记样本；
+# 全部样本来自 tests/ASSETS.md 登记的受控自建样本（不含任何第三方 APK）；
+# 组合签名样本 fx-multidex-v1v2v3 为 v1+v2+v3 三个方案齐全的自研样本；
 # unsigned 期望「无签名方案」；v2v3 因缺 MANIFEST.MF 只做库内自一致校验。
 DEFAULT_SAMPLES = [
     (FIXTURES / "fx-multidex-v1.apk", True, True),
-    (FIXTURES / "tvshell-debug.apk", True, True),
+    (FIXTURES / "fx-multidex-v1v2v3.apk", True, True),
     (FIXTURES / "fx-multidex-v2v3.apk", True, False),
     (FIXTURES / "fx-multidex-unsigned.apk", False, False),  # 无签名 → apksigner 也判未签名
 ]

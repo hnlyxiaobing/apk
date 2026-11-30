@@ -217,11 +217,9 @@ def zypack(entries):
     return bytes(out)
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
+def generate():
+    """确定性生成全部输出样本：返回 {文件名: 字节}。供 main() 与资产门禁复用。"""
     elf = make_elf64_aarch64()
-    (OUT / "w7-arm64-v8a.so").write_bytes(elf)
-
     fake_dex = b"dex\n035\x00" + b"\x00" * 32
     apk = zypack(
         [
@@ -229,7 +227,13 @@ def main():
             ("lib/arm64-v8a/libnative.so", elf),
         ]
     )
-    (OUT / "w7-libs.apk").write_bytes(apk)
+    return {"w7-arm64-v8a.so": elf, "w7-libs.apk": apk}
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, data in generate().items():
+        (OUT / name).write_bytes(data)
 
     for p in [OUT / "w7-arm64-v8a.so", OUT / "w7-libs.apk"]:
         h = hashlib.sha256(p.read_bytes()).hexdigest()

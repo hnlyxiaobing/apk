@@ -1,8 +1,9 @@
 // 合成 v1 JAR 签名样本：全部字节在测试内构造（无第三方二进制），
 // 覆盖 结构+摘要 校验的真/假两条路径，以及 PKCS#7 结构错误的降级路径。
 //
-// 边界：本库不做 RSA/ECDSA 验签；这些用例只断言「结构 + 摘要」，
-// `SignatureCheck.signature_verified` 必须恒为 false。
+// 边界：本文件只覆盖「结构 + 摘要」校验层（真公钥验签在 verify_wbtest.mbt /
+// cms_wbtest.mbt 等白盒测试中覆盖）；这些用例只断言「结构 + 摘要」，
+// `SignatureCheck.signature_verified` 必须恒为 false（该字段不表示签名有效）。
 
 ///|
 /// 拼接两个 Bytes。

@@ -1,6 +1,8 @@
-// 畸形派生用例：从**真实** tvshell-debug.apk 派生，
+// 畸形派生用例：从受控自建多 dex 样本 fx-multidex-v1.apk 派生，
 // 覆盖截断 / 偏移污染（EOCD、中央目录）/ 错误 CRC / 未知压缩方法。
-// 断言目标：报 `ApkError` 而非 panic。样本来源见 tests/ASSETS.md。
+// 断言目标：报 `ApkError` 而非 panic。样本来源与哈希见 tests/ASSETS.md
+//（生成方式：fx-multidex-* 系列为项目用 Android build-tools 受控构建，内嵌字节与
+// tests/fixtures/*.apk 逐字节绑定；v2/v3 变体的同类变异见下方独立用例）。
 
 ///|
 /// 字节级变异：拷贝后把 `offset` 处改成 `value`。
@@ -134,9 +136,9 @@ fn fx_open_raises(b : Bytes) -> Bool {
 }
 
 ///|
-test "apk malformed: 截断真实 APK 报错且不 panic" {
-  let src = fixture_tvshell_apk()
-  for cut in [0, 100, 10000, 21207] {
+test "apk malformed: 截断受控样本报错且不 panic" {
+  let src = fixture_fx_multidex_v1_apk()
+  for cut in [0, 100, 4000, 8069] {
     assert_true(
       fx_open_raises(fx_cut(src, cut)),
       msg="截断到 \{cut} 字节应报 ApkError",
@@ -146,7 +148,7 @@ test "apk malformed: 截断真实 APK 报错且不 panic" {
 
 ///|
 test "apk malformed: EOCD 签名污染报 NotAZip" {
-  let src = fixture_tvshell_apk()
+  let src = fixture_fx_multidex_v1_apk()
   let eocd = fx_find_eocd(src)
   assert_true(eocd > 0, msg="能找到 EOCD")
   assert_true(
@@ -157,7 +159,7 @@ test "apk malformed: EOCD 签名污染报 NotAZip" {
 
 ///|
 test "apk malformed: 中央目录偏移污染报错" {
-  let src = fixture_tvshell_apk()
+  let src = fixture_fx_multidex_v1_apk()
   let eocd = fx_find_eocd(src)
   // EOCD +16 = 中央目录起始偏移
   let bad = fx_set_u32(src, eocd + 16, 0x00FFFFFF)
@@ -169,7 +171,7 @@ test "apk malformed: 中央目录偏移污染报错" {
 
 ///|
 test "apk malformed: 条目 CRC 污染在解压时报错" {
-  let src = fixture_tvshell_apk()
+  let src = fixture_fx_multidex_v1_apk()
   let name_off = fx_cd_classes_dex_off(src)
   assert_true(name_off > 0, msg="中央目录含 classes.dex")
   // 中央目录项：签名4 版本2 需要2 标志2 方法2 时间2 日期2 CRC4 ...  文件名从 +46 开始
@@ -189,7 +191,7 @@ test "apk malformed: 条目 CRC 污染在解压时报错" {
 
 ///|
 test "apk malformed: 未知压缩方法报错" {
-  let src = fixture_tvshell_apk()
+  let src = fixture_fx_multidex_v1_apk()
   let name_off = fx_cd_classes_dex_off(src)
   // 中央目录项：方法字段在 +10（文件名前 36 字节）
   let mut bad = fx_set_u32(src, name_off - 46 + 10, 99)

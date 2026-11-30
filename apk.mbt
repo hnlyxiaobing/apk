@@ -3,8 +3,10 @@
 ///
 /// 契约决策（见 docs/2026-11-16-container-trust-dev-plan.md §1）：本库是「ZIP 目录 + 索引」，只产出原始字节、位置信息与
 /// apk 自有值类型，不编排 `axml` / `dex` 的解析结果。这样 `apk` 对下游格式零知识，逆向入参可任意组合。
-/// 不解析 AXML / DEX 语义、不写签名、不打包、不修改 ZIP。签名只做**结构 + 摘要**校验
-/// （不做 RSA/ECDSA 公钥验签；`verified` 语义见 `SignatureInfo` 与 docs/2026-11-16-container-trust-dev-plan.md §1）。
+/// 不解析 AXML / DEX 语义、不写签名、不打包、不修改 ZIP。签名侧分两层：
+/// `signatures()` / `signature_checks()` 只做**结构 + 摘要**校验；**真公钥验签**入口是
+/// `Apk::verify_signatures()`（RSA PKCS#1 v1.5 / RSA-PSS、ECDSA P-256/P-384，见 verify.mbt）。
+/// 两者的字段语义差异见 `SignatureInfo` 与 `SignatureVerification`。
 ///
 /// ZIP 读取实现：EOCD / 中央目录 / local header 由本包解析（所有错误携带目录偏移或条目名），
 /// DEFLATE 解压复用文档授权依赖 `bobzhang/zip/deflate`（Apache-2.0，审计见 docs/2026-11-16-container-trust-dev-plan.md §1）。
@@ -72,9 +74,9 @@ pub(all) struct ManifestRef {
 ///
 /// `verified` 语义（**重要**）：为 `true` 当且仅当「签名结构解析通过 **且** 本地可验证的
 /// 摘要全部一致」——v1 为 MANIFEST 条目摘要 + `.SF` 对 MANIFEST 的摘要；v2/v3/v3.1 为
-/// APK 内容分块摘要（SHA-256）。它**不表示签名有效**：本库没有 RSA/ECDSA 公钥验签能力，
-/// 不校验证书链，也不做签名值验证。需要逐项判定时用 `Apk::signature_checks()`，
-/// 其中 `signature_verified` 恒为 `false`。
+/// APK 内容分块摘要（SHA-256）。它**不表示签名有效**：本结构只承载结构与摘要事实，
+/// 不校验证书链、也不做签名值验证；需要公钥验签结论请用 `Apk::verify_signatures()`，
+/// 需要逐项判定时用 `Apk::signature_checks()`（其中 `signature_verified` 恒为 `false`）。
 pub(all) struct SignatureInfo {
   scheme : SignatureScheme
   block_id : UInt32
@@ -418,8 +420,8 @@ pub fn NativeLib::elf_abi(self : NativeLib) -> Abi raise ApkError {
 /// - 未知 ID-value 对（如 verity padding）跳过；块内没有任何受支持方案时报
 ///   `UnsupportedSignatureScheme`；块结构异常报 `BadSigningBlock`。
 ///
-/// **边界**：`verified` = 结构 + 摘要校验通过，**≠ 签名有效**（无 RSA/ECDSA 验签）。
-/// 逐项结论见 `Apk::signature_checks()`。
+/// **边界**：`verified` = 结构 + 摘要校验通过，**≠ 签名有效**（本结构不做公钥验签）。
+/// 真公钥验签请用 `Apk::verify_signatures()`；逐项结构/摘要结论见 `Apk::signature_checks()`。
 pub fn Apk::signatures(self : Apk) -> Array[SignatureInfo] raise ApkError {
   let out : Array[SignatureInfo] = []
   for rec in self.collect_signature_records() {

@@ -9,3 +9,7 @@ target
 final_test.txt
 *.log
 uncovered.log
+
+# Python 缓存（生成器/门禁脚本运行产物，不入库不打包）
+__pycache__/
+*.pyc

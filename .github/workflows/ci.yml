@@ -5,7 +5,10 @@
 # 模块是独立 git 仓库，workflow 必须放在模块内 .github/workflows/ 才会被 GitHub Actions 触发。
 # 本仓库是独立发布单元，不存在仓库外的 CI 定义或汇总模板。
 #
-# 五道门禁（顺序执行，任一步非 0 即整 job 失败）：
+# 门禁（顺序执行，任一步非 0 即整 job 失败）：
+#   0. python3 tools/check-assets.py
+#      （资产门禁：fixture 哈希/内嵌副本/生成器可复现性 + `moon package --list` 打包清单洁癖
+#        + 发布版本口径；必须在 moon update 之后，因为 `moon package --list` 会触发 moon check）
 #   1. moon check --deny-warn
 #   2. moon build
 #   3. moon test
@@ -15,6 +18,10 @@
 #        纳入范围 = 本仓库内受版本控制且由 moon info 生成的全部快照，即仓库根与 cmd/main 两处；
 #        pkg.generated.mbti.r1 是 R1 基线存档、不由 moon info 生成，.mooncakes/ 下第三方包的
 #        快照不受本仓库版本控制，二者均不在 diff 范围。）
+# 增强覆盖（同样 fail-closed）：
+#   - native CLI 冒烟：`moon build --target native` + `list ... --json`，退出码 0 且 stdout 可被 json 解析；
+#   - 库调用示例：`moon run examples --target native`；
+#   - 端到端：`python3 tests/cli_e2e.py`（纯标准库，使用仓库内资产，不依赖 Android SDK）。
 # （可选 moon clean：仅清理，continue-on-error，不参与判定）
 #
 # 工具链版本策略（2026-11-18 修订）：
@@ -56,7 +63,7 @@ jobs:
     name: five-gates (apk)
     runs-on: ubuntu-latest
     # 本模块 preferred_target = "wasm"：五道门禁全部在 wasm 后端执行。
-    # 本机同序实跑已通过（[已复验-本地等价]），不等同于 GitHub Actions 云上实跑。
+    # 本机串行同序实跑与 GitHub Actions 云端运行均全绿（历史 failure 已修复，见 docs/CHANGELOG.md）。
     steps:
       - name: Checkout apk
         uses: actions/checkout@v5
@@ -113,6 +120,14 @@ jobs:
           # 克隆 git 索引与 symbols；依赖版本仍由 moon.mod 钉死值解析（见文件头依赖策略）。
           moon update
 
+      - name: "Gate 0 · 资产 / 打包清单 / 发布口径门禁"
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 纯 Python 标准库；校验 fixture 哈希与内嵌副本、生成器可复现性、打包清单只含
+          # 受版本控制文件且含 LICENSE/NOTICE，以及 moon.mod 与 README 的版本口径一致。
+          python3 tools/check-assets.py
+
       - name: "Gate 1/5 · moon check --deny-warn"
         shell: bash
         run: moon check --deny-warn
@@ -135,10 +150,46 @@ jobs:
           set -euo pipefail
           moon info
           if ! git diff --exit-code -- pkg.generated.mbti cmd/main/pkg.generated.mbti; then
-            echo "::error::Gate 5/5 failed: pkg.generated.mbti snapshot out of sync with sources. Run 'moon info' locally and commit the regenerated snapshot together with the API change (additive changes also require a regenerated snapshot and an API-change note in this repository's README.md §2 and docs/CHANGELOG.md)."
+            echo "::error::Gate 5/5 failed: pkg.generated.mbti snapshot out of sync with sources. Run 'moon info' locally and commit the regenerated snapshot together with the API change (additive changes also require a regenerated snapshot and an API-change note in docs/CHANGELOG.md)."
             exit 1
           fi
           echo "Gate 5/5 OK: snapshot in sync (pkg.generated.mbti + cmd/main/pkg.generated.mbti)"
+
+      - name: "Native CLI smoke · build + list --json"
+        shell: bash
+        run: |
+          set -euo pipefail
+          moon build --target native
+          out="$(moon run cmd/main --target native -- list tests/fixtures/base.apk --json)"
+          echo "$out"
+          python3 - "$out" <<'PY'
+          import json
+          import sys
+          data = json.loads(sys.argv[1])
+          assert data["tool"] == "apk-cli", data
+          assert data["manifest_bytes"] == 2552, data
+          assert data["resource_table_bytes"] == 40, data
+          assert [e["name"] for e in data["entries"]] == [
+              "AndroidManifest.xml", "resources.arsc",
+          ], data
+          print("native CLI smoke OK")
+          PY
+
+      - name: "Library example · moon run examples --target native"
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$(moon run examples --target native)"
+          echo "$out"
+          expected=$'entries: 2\nmanifest bytes: 2552\ndex files: 0'
+          if [[ "$out" != "$expected" ]]; then
+            echo "::error::examples output mismatch: $out"
+            exit 1
+          fi
+
+      - name: "End-to-end · python3 tests/cli_e2e.py"
+        shell: bash
+        run: python3 tests/cli_e2e.py
 
       - name: "Optional · moon clean (not a gate)"
         shell: bash

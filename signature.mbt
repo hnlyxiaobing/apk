@@ -14,7 +14,7 @@
 ///   section3 = EOCD（其「中央目录偏移」字段改写为 signing block 起始偏移）
 ///   每个 section 按 1 MiB 切片，chunk digest = SHA-256(0xa5 || chunk_len_u32le || chunk)；
 ///   内容摘要 = SHA-256(0x5a || chunk_count_u32le || concat(chunk_digests))。
-///   该口径已用 apksigner 自产样本（fx-multidex-v2v3 / tvshell-debug）实测对齐。
+///   该口径已用 apksigner 自产样本（fx-multidex-v2v3 / fx-multidex-v1v2v3）实测对齐。
 
 ///|
 /// 签名者的一条摘要记录（v2/v3/v3.1 signed data 的 digests 序列项）。

@@ -320,7 +320,7 @@ pub fn NativeLib::dart_snapshot_refs(Self) -> Array[DartSnapshotRef] raise ApkEr
 1. **ELF 深度上限入 README**：把 `elf.mbt` 文件头既有声明（不做反汇编/符号执行/重定位展开/装载/Dart 快照语义）逐句收录进 README §1「非目标」；W8 合入时同步追加「不做快照对象图/指令表/版本语义」。
 2. **arsc 归属裁决登记**：README §2 追加决策行——「`resources.arsc` 完整展开的**语义归属判给外部 axml 库**；本库 `resource_table_full`/`parse_resources_arsc` 自 2026-11-16 起**冻结不再增强**（API 冻结语义禁止删除，保留兼容）；跨库展开一致性差分由外部组合层承担，不在本仓库范围」。本包不改任何 arsc 代码。
 3. **注释漂移清理**：`apk.mbt`/`apk_test.mbt`/`fixtures_test.mbt` 等对不存在的 `docs/DESIGN.md`、`docs/DECISIONS.md`、`docs/API.md` 的引用，改为指向 README 对应小节或本目录两份 2026-11-16 文档；逐处 grep 核对，不改动任何代码逻辑。
-4. **建立 `tests/ASSETS.md`**（闭合 B15）：对现有 6 件 fixture 逐一计算 SHA-256，登记「文件名 / 哈希 / 来源口径（受控自建或待核）/ 登记日期」；来源不明的既有件（如 `tvshell-debug.apk`）标注「来源待核」而非追认自产；此后 fixture 变更须同提交更新登记。
+4. **建立 `tests/ASSETS.md`**（闭合 B15）：对全部 fixture 逐一计算 SHA-256，登记「文件名 / 哈希 / 来源口径（受控自建）/ 生成器」；所有二进制样本均须可复现或逐字节绑定（`tools/check-assets.py` 门禁）；此后 fixture 变更须同提交更新登记。
 5. **申报口径修正建议**（供仓库维护者向上游申报文档反馈，不在本仓库代写）：「后续：SHA-512/verity」应收紧为「后续：verity、v1 侧 SHA-512（W4）、公钥验签（W6）」；「防止解压炸弹耗尽内存」在 W2 合入前限定为「声明预检+解压后复核」。
 
 **验收**：T-W9-1 `grep -r "docs/DESIGN\|docs/DECISIONS\|docs/API" *.mbt` 零命中（或全部指向实存文件）；T-W9-2 README 非目标含 ELF 上限与 arsc 冻结行；T-W9-3 `tests/ASSETS.md` 存在且 8 件 fixture 哈希与实测一致；T-W9-4 五门禁绿（纯注释/文档变更也须过快照门禁，确认 mbti 零 diff）。

@@ -410,7 +410,33 @@
 | 实现 | `ecdsa.mbt` 新增 `ec_hash_to_e`；`verify.mbt`/`cms.mbt` ECDSA 验签改用之，修复 SHA-512 摘要（如 P-384+`0x0202`）直接取模导致的验签假阴性 |
 | 向量 | `ecdsa_wbtest.mbt` 覆盖 P-256/P-384 截断、前导零字节、短摘要不截断（git `1a7b732`） |
 
+## 2026-11-30 — 验收整改：资产止损 / README 重写 / 内部一致性 / 证据内化
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-11-30 |
+| 工作包 | WS-1 README 重写；WS-2 许可止损与资产门禁；WS-3 内部一致性；WS-5 证据内化与 CI 加固 |
+| 新增 pub 声明 | **无**（纯文档 / 测试资产 / CI / 注释整改；`pkg.generated.mbti` 零 diff） |
+| 快照 diff 结论 | 两处 `pkg.generated.mbti` 零 diff（纯注释与测试删除不改变公开 API） |
+| 测试增量 | 221 → **220** 常驻通过（删除 2 个无断言占位、移除 4 个旧样本用例、新增 5 个组合签名用例；7 个显式 `#skip` 不计入） |
+
+### 本次合入内容
+
+- **WS-2 资产止损（P0，最高优先）**：移除 `tests/fixtures/tvshell-debug.apk`（21,208 B）与 `tvshell-debug.resources.arsc`（40 B）两个来源待核样本、`fixtures_test.mbt` 中 21,208 B 的内嵌字节块与对应 golden/用例、被跟踪的 0 字节 `final_test.txt`；`docs/2026-11-16-*` 中对该样本的表述改为受控自建口径。畸形输入用例改指受控自建 `fx-multidex-v1.apk` 并重校截断长度、中央目录偏移与 CRC 位置；arsc 空表用例改指 `base.apk` / 组合签名样本。
+- **新增受控自建组合签名样本**：`tests/fixtures/fx-multidex-v1v2v3.apk`（5,601 B，SHA-256 `706a8d6ed1f028d751f7afad580aa73767236e6c1fd273eb7a56a91bf9d40308`），由 `tests/fixtures/gen_w6_fixtures.py` 纯 Python 标准库确定性合成（4 个内容条目 + v1 JAR 签名 + v2/v3 APK Signing Block，固定测试密钥自签固定证书）；新增容器冒烟、parse/sig 黄金、结构+摘要校验、公钥验签共 5 个用例（`fixtures_combined_test.mbt`）。
+- **生成器去第三方依赖**：`gen_w6_fixtures.py` 改为纯标准库实现（固定测试证书作为确定性常量 + 手工 DER / PKCS#1 v1.5 / PSS 编码与模幂），11 个 inline 签名样本**逐字节不变**（`--check verify_wbtest.mbt` 全 OK），可在任意只装 Python 3 的环境（含 CI）重放；`gen_elf_fixtures.py` 增加 `generate()` 供资产门禁内存复算。
+- **归属补齐（S2-3）**：新增 `NOTICE`（项目版权与 Apache-2.0、`bobzhang/zip@0.1.2` 归属、AOSP APK Signature 规范的 CC-BY-4.0 署名与链接、测试样本自研声明、`0.1.0` 撤回声明）；`LICENSE` 尾部模板占位符替换为真实版权行 `Copyright 2026 hnlyxiaobing`；重写 `tests/ASSETS.md` 为可复核账本（全部样本受控自建，附哈希、生成器与校验命令，删除「来源待核」口径）。
+- **防复发资产门禁（S2-6）**：新增 `tools/check-assets.py`（纯标准库）：fixture 哈希与 `tests/ASSETS.md` 一致、`FIXTURE-BEGIN/END` 内嵌副本与文件样本逐字节一致、带生成器的样本可逐字节复现、无未登记的大型内嵌字节串、`moon package --list` 只含受版本控制文件且含 LICENSE/NOTICE、`moon.mod`/README/LICENSE/NOTICE 版本与版权口径一致。
+- **WS-1 README 整篇重写**：删除开头 4 行杂乱状态引用、`关键设计决策` / `公开 API 索引` / `依赖、平台与许可` / `风险与未决` / `文档索引` 五个章节与指定删除句；新增「安装」（`moon add hnlyxiaobing/apk@0.1.1` + 冷检出必须先 `moon update`）、「五分钟上手（可复现示例）」（精确 JSON + EXIT 0）、库调用片段、命令行与本地复验、测试与 CI、发布；`moon.mod` 的 `readme` 改为 `README.md`，`README.mbt.md` 精简为指针，CI 中对已删除 README §2 的失效引用改为指向本文件。
+- **WS-3 内部一致性**：`apk.mbt` 签名契约注释作用域化（`signatures()`/`signature_checks()` 只做结构+摘要；真公钥验签入口为 `Apk::verify_signatures()`）；`verity.mbt` 的「树重算」表述限定到 `VerityInfo::tree_recomputed_ok` 字段并指向 `Apk::verity_tree_check()`；`crypto.mbt` / `signature_test.mbt` 同步修正过时能力否定；删除 `verity_test.mbt` 的 `T-W5-2` / `T-W5-3` 两个既无 `#skip` 也无断言却计入通过数的占位测试；修正 CI 头注中「不等同于云上实跑」的过时注释。
+- **WS-5 证据内化**：新增 `docs/ACCEPTANCE.md`（10 条验收逐条自证、场景与核心功能兑现表、加分项、三段测试口径、工具链留痕、发布记录与资产处置/残余风险披露、冻结留痕）；CI 新增 Gate 0（资产门禁）、native CLI 冒烟（`--json` 可解析）、`moon run examples --target native` 与 `python3 tests/cli_e2e.py`，全部串行。
+- **新增 `examples/`**：`examples/basic.mbt` 演示 `Apk::open` → `entries()` / `manifest()` / `dex_files()` 的最小库调用，`moon run examples --target native` 输出 `entries: 2` / `manifest bytes: 2552` / `dex files: 0`，由 CI 冒烟背书。
+
+### 门禁
+
+`python tools/check-assets.py`（37 项全过）/ `moon check --deny-warn` / `moon build` / `moon test`（220/220，7 个显式 `#skip` 不计入）/ `moon fmt --check` / `moon info`（两处 mbti 零 diff）/ native CLI 冒烟 / `moon run examples --target native` / `python tests/cli_e2e.py`（PASS=53, FAIL=0）全部通过。
+
 ### 当前状态
 
-`moon test` 实测 **221/221** 全绿（2026-11-18 本机）；`.mbti` 无漂移。
+`moon test` 实测 **220/220** 全绿（2026-11-30 本机串行实测），另有 **7 个显式 `#skip`** 不计入通过数（口径见 `docs/ACCEPTANCE.md` §3）；`.mbti` 无漂移；`python tools/check-assets.py` 与 `python tests/cli_e2e.py` 全绿；当前发布版本 `0.1.1`（`0.1.0` 已弃用）。
 
