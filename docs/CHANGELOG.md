@@ -2,6 +2,65 @@
 
 > 本目录自 2026-11-16（M0）建立，登记每个工作包合入：日期 / 工作包 / 新增 pub 声明清单 / 快照 diff 结论 / 测试增量。
 
+## 2026-12-07 · 0.1.4 发布记录（v2/v3 摘要算法 ID 映射修正 — 官方验收缺陷修复）
+
+| 项 | 值 |
+|---|---|
+| 发布源提交 | `06bb2e0b703b8a0b40ddea6b9d1bac2eff9aee58`（`chore(release): bump version to 0.1.4`），标签 `v0.1.4`（tag 对象 `5eb5941cdb5b78710ee14dce50291899c60bdb91`） |
+| 发布包 | `hnlyxiaobing/apk@0.1.4`：80 文件 / 325,720 B / SHA-256 `9ca4e1d678caad599726aaa877f1dfb45de9d92ec15de0366d005f205eb1fda1` |
+| 下载复核 | GET `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.4.zip` → HTTP 200；下载包与本地 `moon publish` 产物 SHA-256 逐字节一致 |
+| 安装复核 | 干净临时项目 `moon add hnlyxiaobing/apk@0.1.4` 解析到 0.1.4，EXIT 0；已安装包内 `signature.mbt` 含修正后映射、`sig_algo_regression_test.mbt` 与两个新样本均在 |
+| 云端 CI | run `47789486895` / `47789465046`（HEAD `06bb2e0`）success |
+| 变更范围 | **无公开 API 变更**（`pkg.generated.mbti` 零 diff）；修正 v2/v3 摘要算法 ID 映射至 AOSP 口径、`verify_v2` 收紧为 fail-closed、`verify.mbt` 复用单一事实来源、生成器 `digest_alg_id = sig_alg_id`；测试 220 → **224** |
+| 旧版状态 | 0.1.3 / 0.1.2 / 0.1.1 保持可用但**含该缺陷**（0.1.3 及更早会把有效 ECDSA / RSA-SHA512 样本误判摘要不匹配）；0.1.0 已弃用 |
+| 冻结 | 发布源 `v0.1.4` / `06bb2e0`；HEAD == origin/master；工作树洁净 |
+
+### 缺陷与根因
+
+官方验收结论「有效的 Android v2/v3 签名样本被误判为摘要不匹配」经实证复现**成立**。
+
+- **复现**：`keytool` 自建 EC P-256 密钥 + `apksigner sign --v2 --v3` 签出真实样本，本库 CLI 实测
+  `digest_ok=false` 而同进程 `crypto_verified=true`、`apksigner verify` 判 VERIFIED —— 同一份签名自相矛盾。
+- **根因**：`content_digest_algorithm_name` 违反 AOSP `getContentDigestAlgorithm` 口径。摘要记录 ID 是
+  **签名算法 ID**，digest 由该签名算法绑定的内容摘要算法算出；原实现方向相反：
+  `0x0104`（PKCS#1 v1.5 + SHA2-512）误映射为 SHA-256 → 必然失配；`0x0201`/`0x0202`（ECDSA）、
+  `0x0301`（DSA）判 `unknown` 直接跳过 → 恒判失败；`0x0105` 为规范中不存在的臆造 ID。
+- **同仓口径分裂**：`verify.mbt` 的签名值验签算法 ID 判定本就正确，两处不一致即缺陷证据。
+
+### 缺陷逃逸原因（测试盲区）
+
+- 6 个内嵌样本的摘要记录 ID 实测仅覆盖 `0x0103` / `0x0102`，**无一覆盖 `0x0101`/`0x0104`/`0x0201`/`0x0202`/`0x0301`**。
+- `T-W6-RSA-v2 (0x0104)` 只断言 `crypto_verified`，**未断言 `digest_ok`**，恰好绕过缺陷。
+- **更深根因**：生成器 `gen_w6_fixtures.py` 的 `build_value()` 把摘要记录 ID 硬编码为 `0x0102`/`0x0103`，
+  与签名算法 ID 脱钩 —— `fixture_apk_v2_sha512`（签 0x0104）实际写 0x0102、`fixture_apk_ecdsa`（签 0x0201）
+  实际写 0x0103。**测试全绿只是因为样本与真实 APK 脱节。**
+- `apk_wbtest.mbt` 原有断言还把错误行为锁死（`content_digest_algorithm_name(0x0201U) == "unknown"`）。
+
+### 修复
+
+- 映射表改为 AOSP 全表（`0x0101`/`0x0103`/`0x0201`/`0x0301` → SHA-256；`0x0102`/`0x0104`/`0x0202` → SHA-512）；
+  verity ID（`0x0421`/`0x0423`/`0x0425`）保持 `unknown` 交由 `verity_tree.mbt`。
+- `verify_v2` 收紧为 fail-closed：**至少一条可验证 且 所有可验证记录全部一致**（原「任一匹配即 true」会掩盖失配）。
+- `verify.mbt` 的 `digest_ok` 改为复用 `self.verify_v2(rec)`，消除两处口径漂移。
+- 更正 `signature.mbt` 头部「本库未实现 RSA/ECDSA 验签」的失实声明（`verify.mbt` 已实现）。
+- 生成器改为 `digest_alg_id = sig_alg_id`；修正后内嵌样本真正覆盖 `0x0101`/`0x0102`/`0x0103`/`0x0104`/`0x0201`，
+  三个样本哈希因此变更（已同步 `tests/ASSETS.md`）。
+
+### 回归测试
+
+- 新增 `sig_algo_regression_test.mbt`（109 行）+ 两个**真实 apksigner 样本**入库：
+  `fx-sig-ecdsa256.apk`（摘要记录 0x0201）、`fx-sig-rsa512.apk`，端到端断言 `digest_ok` 与 `crypto_verified` 一致，
+  含两个篡改负向用例防回归。
+- `apk_wbtest.mbt` 重写映射与聚合断言（全表 + `0x0104`/`0x0201`/`0x0202` 正向 + 篡改/混合记录负向）。
+- `verify_wbtest.mbt` 补上 `0x0102` / `0x0104` 的 `digest_ok` 断言（原缺失）。
+- **有效性反向验证**：临时回退到错误映射后 **4 个测试立即失败**，确认新测试真正锁住缺陷（非假覆盖）。
+
+### 验证
+
+`moon test` **224/224**（原 220）；`check --deny-warn` / `build` / `fmt --check` / `moon info`（`.mbti` 零 diff）全绿；
+`tools/check-assets.py` **41 项 PASS**；真实 ECDSA 样本 `digest_ok` 由 `false` → `true`；
+三组样本 apksigner 外部交叉验证均 VERIFIED。
+
 ## 2026-11-30 · 0.1.3 发布记录（文档口径一致性修复）
 
 | 项 | 值 |

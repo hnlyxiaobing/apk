@@ -1,7 +1,7 @@
 # apk · 验收自证清单（ACCEPTANCE）
 
 > 本文件只引用**本仓库内部**的路径与命令；每条结论都能在仓库内按给定方式复现。
-> 基准日期：2026-11-30 ｜ 对应版本：`hnlyxiaobing/apk@0.1.3` ｜ 本文件由项目方自证，最终以验收时仓库快照为准。
+> 基准日期：2026-12-07 ｜ 对应版本：`hnlyxiaobing/apk@0.1.4` ｜ 本文件由项目方自证，最终以验收时仓库快照为准。
 
 ---
 
@@ -17,7 +17,7 @@
 | R5 | 使用持续集成工具且覆盖检查、构建、测试 | `.github/workflows/ci.yml`：Gate 0 资产门禁 + 五道门禁（check/build/test/fmt/API 快照）+ native 冒烟 + `examples` + `tests/cli_e2e.py`，全部串行、任一非 0 即 fail；云端最近运行 success | 推送后查看 GitHub Actions；本地按 README「本地复验」串行执行 | 符合 |
 | R6 | 至少提供一个可运行示例或最小样例 | CLI `cmd/main`（可运行）；`README.md` 五分钟上手（精确 JSON + EXIT 0）；`examples/basic.mbt` 库调用样例 | `moon run cmd/main --target native -- list tests/fixtures/base.apk --json`（EXIT 0）<br>`moon run examples --target native`（EXIT 0） | 符合 |
 | R7 | 提供覆盖核心功能路径的完整测试 | `*_test.mbt` / `*_wbtest.mbt` + `tests/cli_e2e.py`；口径与逐层覆盖见 §3 | `moon test`（224/224）/ `python tests/cli_e2e.py`（全 PASS） | 符合 |
-| R8 | 发布到 mooncakes.io | 版本、发布源提交、包哈希与安装命令见 §5；`moon.mod` 版本 `0.1.3` 与 README 安装命令一致 | `moon add hnlyxiaobing/apk@0.1.3`（干净目录可解析）<br>`python tools/check-assets.py` 校验版本口径 | 符合 |
+| R8 | 发布到 mooncakes.io | 版本、发布源提交、包哈希与安装命令见 §5；`moon.mod` 版本 `0.1.4` 与 README 安装命令一致 | `moon add hnlyxiaobing/apk@0.1.4`（干净目录可解析）<br>`python tools/check-assets.py` 校验版本口径 | 符合 |
 | R9 | 使用 OSI 认可的开源许可证，参考/移植符合原许可 | `LICENSE`（Apache-2.0，真实版权行 `Copyright 2026 hnlyxiaobing`）；`NOTICE`（依赖归属 + AOSP 规范 CC-BY-4.0 署名 + 自研声明 + 版本撤回）；`tests/ASSETS.md`（全部测试样本受控自建、附哈希与生成器）；`tools/check-assets.py` 资产门禁 | `python tools/check-assets.py`（EXIT 0） | 符合 |
 
 ## 2. 预期使用场景与核心能力兑现
@@ -88,16 +88,37 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 | 项 | 值 |
 |---|---|
 | 包名 | `hnlyxiaobing/apk` |
-| 版本 | `0.1.3` |
-| 发布源提交（C2） | `c46d99b34f303edb2338b4c2dcbae2802a96dbbd`（提交信息：`chore(release): bump version to 0.1.3`） |
-| 版本标签 | `v0.1.3`（annotated tag，tag 对象 `e97ab7fbcaf6d1204caf260e93b2c801d502a11a` → 提交 C2） |
-| 发布日期 | 2026-11-30 |
-| 发布包 | 77 个文件 / 298,544 B / SHA-256 `8348e4ebeae02a314b5014dba4f4953fbce115b908eb62dd7620a8d5bc1e0a43` |
-| 下载地址 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.3.zip`（实测 HTTP 200；下载包 SHA-256 与本地 `moon publish` 产物逐字节一致） |
-| 安装命令 | `moon add hnlyxiaobing/apk@0.1.3`（干净临时项目解析到 0.1.3，EXIT 0） |
-| 本次变更范围 | 签名结论字段口径一致性修复（`README.md` / `docs/ARCHITECTURE.md` / `signature.mbt` 注释）、CI Gate 5 纳入已跟踪的 `examples/pkg.generated.mbti`、旧版残余风险披露精确化；无公开 API / 测试逻辑变更（`moon test` 计数不变） |
-| 上一版 | `0.1.2`（2026-11-30 发布，发布源 C=`c16d774`，包 SHA-256 `f7409f79d6f82fc9b4f7fa3c9cb8a01f0a1a4a31d7f37194991eac6f2c0d31fc`；保持可用，仅被 0.1.3 取代） |
-| 旧版本处置 | `0.1.0` 已弃用（`moon deprecate hnlyxiaobing/apk --reason "0.1.0 withdrawn: contained test fixtures with unverified provenance; use 0.1.1 or later"`）；请使用 `0.1.3` 或更高版本 |
+| 版本 | `0.1.4` |
+| 发布源提交（C2） | `06bb2e0b703b8a0b40ddea6b9d1bac2eff9aee58`（提交信息：`chore(release): bump version to 0.1.4`） |
+| 版本标签 | `v0.1.4`（annotated tag，tag 对象 `5eb5941cdb5b78710ee14dce50291899c60bdb91` → 提交 C2） |
+| 发布日期 | 2026-12-07 |
+| 发布包 | 80 个文件 / 325,720 B / SHA-256 `9ca4e1d678caad599726aaa877f1dfb45de9d92ec15de0366d005f205eb1fda1` |
+| 下载地址 | `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.4.zip`（实测 HTTP 200；下载包 SHA-256 与本地 `moon publish` 产物逐字节一致） |
+| 安装命令 | `moon add hnlyxiaobing/apk@0.1.4`（干净临时项目解析到 0.1.4，EXIT 0） |
+| 云端 CI | run `47789486895`（HEAD `06bb2e0`）success |
+| 本次变更范围 | **v2/v3 摘要算法 ID 映射修正至 AOSP 口径**（官方验收缺陷修复）：`signature.mbt` 映射表与 `verify_v2` fail-closed 收紧、`verify.mbt` 复用单一事实来源、生成器 `digest_alg_id = sig_alg_id`；**无公开 API 变更**（`pkg.generated.mbti` 零 diff）；测试 220 → 224 |
+| 上一版 | `0.1.3`（2026-11-30 发布，发布源 C=`c46d99b`，包 SHA-256 `8348e4ebeae02a314b5014dba4f4953fbce115b908eb62dd7620a8d5bc1e0a43`；**含本次修复的缺陷**，仅被 0.1.4 取代） |
+| 旧版本处置 | `0.1.0` 已弃用（`moon deprecate hnlyxiaobing/apk --reason "0.1.0 withdrawn: contained test fixtures with unverified provenance; use 0.1.1 or later"`）；请使用 `0.1.4` 或更高版本 |
+
+### 5.1.1 缺陷修复说明（2026-12-07，官方验收整改）
+
+官方验收结论「有效的 Android v2/v3 签名样本被误判为摘要不匹配」经实证复现**成立**，已修复并重发为 `0.1.4`。
+
+- **根因**：`content_digest_algorithm_name` 违反 AOSP `getContentDigestAlgorithm` 口径 —— 摘要记录 ID 是
+  **签名算法 ID**，digest 由该签名算法绑定的内容摘要算法算出，原实现方向相反。`0x0104`（PKCS#1 v1.5 + SHA2-512）
+  被误映射为 SHA-256 导致必然失配；`0x0201`/`0x0202`（ECDSA）、`0x0301`（DSA）被判 `unknown` 跳过导致恒判失败；
+  `0x0105` 为规范中不存在的臆造 ID。
+- **复现证据**：`keytool` 自建 EC P-256 密钥 + `apksigner sign --v2 --v3` 签出真实样本，修复前本库 CLI 实测
+  `digest_ok=false` 而同进程 `crypto_verified=true`、`apksigner verify` 判 VERIFIED —— 同一份签名自相矛盾。
+  修复后该样本 `digest_ok` 为 `true`。
+- **缺陷逃逸原因**：6 个内嵌样本的摘要记录 ID 实测仅覆盖 `0x0103`/`0x0102`，无一覆盖 `0x0101`/`0x0104`/`0x0201`/`0x0202`/`0x0301`；
+  `T-W6-RSA-v2 (0x0104)` 只断言 `crypto_verified` 未断言 `digest_ok`；更深的根因是生成器
+  `gen_w6_fixtures.py` 把摘要记录 ID 硬编码为 `0x0102`/`0x0103`，与签名算法 ID 脱钩，使样本与真实 APK 脱节。
+- **回归防线**：新增 `sig_algo_regression_test.mbt` + 两个真实 apksigner 样本（`fx-sig-ecdsa256.apk` / `fx-sig-rsa512.apk`）；
+  `apk_wbtest.mbt` 重写映射与聚合断言；`verify_wbtest.mbt` 补 `digest_ok` 断言。
+  **有效性已反向验证**：回退到错误映射后 4 个测试立即失败。
+- **旧版影响（如实披露）**：`0.1.3` 及更早版本**均含该缺陷**，会把有效 ECDSA / RSA-SHA512 签名的 APK 误判为摘要不匹配；
+  请使用 `0.1.4` 或更高版本。
 
 ### 5.2 资产处置与残余风险披露
 
@@ -110,9 +131,9 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 
 | 项 | 值 |
 |---|---|
-| 最终冻结 HEAD | 纯留痕提交 E（即本文件所在提交；`git rev-parse HEAD` 可复核；E 只追加 0.1.3 发布记录与冻结记录，不含功能变更） |
+| 最终冻结 HEAD | 纯留痕提交 E（即本文件所在提交；`git rev-parse HEAD` 可复核；E 只追加 0.1.4 发布记录与冻结记录，不含功能变更） |
 | `git rev-parse origin/master` | 与 HEAD 一致（`git rev-parse HEAD` == `git rev-parse origin/master`） |
 | 工作树状态 | 洁净（`git status --short` 为空；无未跟踪文件） |
 | 云端 CI | E 的 `ci` workflow 全绿（GitHub Actions 页面可核验：Gate 0 + 五道门禁 + native 冒烟 + examples + E2E） |
-| 发布源 C2 与留痕提交 E 的关系 | 发布源是标签 `v0.1.3` / 提交 C2；最终 HEAD（E）仅追加发布与冻结的纯留痕记录，**不冒充发布包内容**；验收快照以 E 为准，发布包追溯以 C2 为准 |
+| 发布源 C2 与留痕提交 E 的关系 | 发布源是标签 `v0.1.4` / 提交 C2；最终 HEAD（E）仅追加发布与冻结的纯留痕记录，**不冒充发布包内容**；验收快照以 E 为准，发布包追溯以 C2 为准 |
 | master 分支状态 | 自 E 起冻结至验收结束；后续改动只走独立分支，不推送 master |
