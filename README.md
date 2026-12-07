@@ -27,7 +27,7 @@ APK 本质上是一个 ZIP，但里面藏着不少 Android 自己的规矩：签
 **作为库加到自己的项目：**
 
 ```bash
-moon add hnlyxiaobing/apk@0.1.3
+moon add hnlyxiaobing/apk@0.1.4
 ```
 
 **从源码跑起来（冷检出必须先 `moon update` 同步依赖索引）：**
@@ -116,7 +116,7 @@ moon info      # 之后三处 pkg.generated.mbti（根 / cmd/main / examples）�
 
 ## 发布
 
-包在 mooncakes.io：`hnlyxiaobing/apk@0.1.3`，安装命令就是上面的 `moon add`。版本、对应提交与包哈希登记在 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)；版本历史见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)。
+包在 mooncakes.io：`hnlyxiaobing/apk@0.1.4`，安装命令就是上面的 `moon add`。版本、对应提交与包哈希登记在 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)；版本历史见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)。
 
 ---
 
