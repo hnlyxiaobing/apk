@@ -3,9 +3,10 @@
 ///
 /// 边界（硬性）：
 /// - 本模块能做：解析签名块结构、解析 v1 JAR 的 `MANIFEST.MF` / `.SF` / PKCS#7 封装、
-///   校验 v1 条目摘要与清单摘要（SHA-256 / SHA-512）、校验 v2/v3/v3.1 的 APK 内容分块摘要（SHA-256）。
-/// - 本模块**不能做**：RSA / ECDSA / DSA 公钥验签（MoonBit 无密码学 stdlib，本库也未
-///   实现大数公钥运算）。因此 `verified == true` 的语义是「结构合法且摘要一致」，
+///   校验 v1 条目摘要与清单摘要（SHA-256 / SHA-512）、校验 v2/v3/v3.1 的 APK 内容分块摘要（SHA-256 / SHA-512）。
+/// - 本模块**不做**：RSA / ECDSA / DSA 公钥验签。那部分实现在 `verify.mbt`
+///   （`Apk::verify_signatures()` → `SignatureVerification.crypto_verified`）。因此本模块
+///   `SignatureCheck` 的 `verified == true` 语义是「结构合法且摘要一致」，
 ///   **不等于签名有效**；`SignatureCheck.signature_verified` 恒为 `false`。
 ///
 /// 摘要对象（AOSP APK Signature Scheme v2/v3 规范）：
@@ -14,7 +15,8 @@
 ///   section3 = EOCD（其「中央目录偏移」字段改写为 signing block 起始偏移）
 ///   每个 section 按 1 MiB 切片，chunk digest = SHA-256(0xa5 || chunk_len_u32le || chunk)；
 ///   内容摘要 = SHA-256(0x5a || chunk_count_u32le || concat(chunk_digests))。
-///   该口径已用 apksigner 自产样本（fx-multidex-v2v3 / fx-multidex-v1v2v3）实测对齐。
+///   每条 digest 记录按其**签名算法 ID** 决定内容摘要算法（见 `content_digest_algorithm_name`），
+///   口径已用 apksigner 自产样本（RSA-SHA256 / RSA-SHA512 / ECDSA-SHA256）实测对齐。
 
 ///|
 /// 签名者的一条摘要记录（v2/v3/v3.1 signed data 的 digests 序列项）。
@@ -357,6 +359,11 @@ fn Apk::verify_v1(self : Apk, rec : SigRecord) -> SignatureCheck {
 
 ///|
 /// v2/v3/v3.1 校验：比较 signed data 中的内容摘要与本地重算的 APK 内容分块摘要。
+///
+/// 判定口径（fail-closed）：一条 digest 记录可验证，当且仅当其签名算法 ID 能映射到
+/// 本库支持的内容摘要算法（SHA-256 / SHA-512）且本地重算成功。`digest_ok` 为真要求
+/// **至少一条记录可验证，且所有可验证记录全部一致**——任一可验证记录失配即判失败，
+/// 避免「一个 signer 携带多条摘要记录、仅其中一条匹配」时给出过宽的通过结论。
 fn Apk::verify_v2(self : Apk, rec : SigRecord) -> SignatureCheck {
   let structure_ok = rec.certs.length() > 0 && rec.digests.length() > 0
   if !structure_ok {
@@ -366,33 +373,48 @@ fn Apk::verify_v2(self : Apk, rec : SigRecord) -> SignatureCheck {
       "signer has no certificate or no digest record",
     )
   }
-  let mut digest_ok = false
+  let mut matched = 0
+  let mut mismatched = 0
+  let mut unverifiable = 0
   let mut algorithm = ""
-  let mut computed_some = false
+  let mut matched_algorithm = ""
   for d in rec.digests {
     let name = content_digest_algorithm_name(d.algorithm)
-    if algorithm == "" {
+    if algorithm == "" && name != "unknown" {
       algorithm = name
     }
     if name != "SHA-256" && name != "SHA-512" {
+      // 无法映射到本库支持的内容摘要算法：不计入分母，但记录为不可验证。
+      unverifiable = unverifiable + 1
       continue
     }
     match self.content_digest(name) {
-      Some(c) => {
-        computed_some = true
+      Some(c) =>
         if d.digest == c {
-          digest_ok = true
+          matched = matched + 1
+          if matched_algorithm == "" {
+            matched_algorithm = name
+          }
+        } else {
+          mismatched = mismatched + 1
         }
-      }
-      None => ()
+      None => unverifiable = unverifiable + 1
     }
   }
+  let digest_ok = matched > 0 && mismatched == 0
+  if algorithm == "" {
+    algorithm = "unknown"
+  }
   let detail = if digest_ok {
-    "content digest (" + algorithm + ") matched; signature NOT verified"
-  } else if computed_some {
-    "content digest mismatch or unsupported algorithm (" +
+    "content digest (" + matched_algorithm + ") matched; signature NOT verified"
+  } else if mismatched > 0 {
+    "content digest mismatch x" +
+    mismatched.to_string() +
+    " (" +
     algorithm +
     "); signature NOT verified"
+  } else if matched == 0 && unverifiable > 0 {
+    "no verifiable content digest record (unsupported algorithm or digest not computable); signature NOT verified"
   } else {
     "APK content digest could not be computed; signature NOT verified"
   }
@@ -409,13 +431,29 @@ fn Apk::verify_v2(self : Apk, rec : SigRecord) -> SignatureCheck {
 }
 
 ///|
-/// v2/v3 内容摘要算法 ID → 摘要算法名。
-/// 只认 AOSP `CONTENT_DIGEST_*` ID（0x0101/0x0103/0x0104=SHA-256；0x0102/0x0105=SHA-512）；
-/// 0x0201/0x0301 等是签名算法 ID，不参与内容摘要聚合。
+/// v2/v3/v3.1 摘要记录的「签名算法 ID」→ 该记录所用的**内容摘要算法**名。
+///
+/// 关键口径（AOSP APK Signature Scheme v2/v3，`getContentDigestAlgorithm`）：
+/// signed data 的 `digests` 序列每条记录的 ID 是**签名算法 ID**，而该记录携带的 digest
+/// 是用「该签名算法所绑定的内容摘要算法」对 APK 内容算出的。因此映射方向是
+/// 「签名算法 ID → 内容摘要算法」，而非「ID 本身是摘要算法 ID」。AOSP 完整绑定：
+///
+///   0x0101 RSASSA-PSS        + SHA2-256 → 内容摘要 SHA-256
+///   0x0102 RSASSA-PSS        + SHA2-512 → 内容摘要 SHA-512
+///   0x0103 RSASSA-PKCS1-v1_5 + SHA2-256 → 内容摘要 SHA-256
+///   0x0104 RSASSA-PKCS1-v1_5 + SHA2-512 → 内容摘要 SHA-512
+///   0x0201 ECDSA             + SHA2-256 → 内容摘要 SHA-256
+///   0x0202 ECDSA             + SHA2-512 → 内容摘要 SHA-512
+///   0x0301 DSA               + SHA2-256 → 内容摘要 SHA-256
+///
+/// 不在表内的一律返回 "unknown" 并由调用方 fail-closed 跳过（0x0105 规范中不存在；
+/// verity 的 0x0421/0x0423/0x0425 走 `verity_tree.mbt`，其内容摘要非本函数口径）。
+///
+/// 与 `verify.mbt` 中签名值验签的算法 ID 判定保持同一张 AOSP 表，避免同仓两处口径分裂。
 fn content_digest_algorithm_name(id : UInt32) -> String {
   match id {
-    0x0101U | 0x0103U | 0x0104U => "SHA-256"
-    0x0102U | 0x0105U => "SHA-512"
+    0x0101U | 0x0103U | 0x0201U | 0x0301U => "SHA-256"
+    0x0102U | 0x0104U | 0x0202U => "SHA-512"
     _ => "unknown"
   }
 }

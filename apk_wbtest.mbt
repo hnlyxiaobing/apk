@@ -332,20 +332,30 @@ fn w_dummy_apk(_sb : Int32, cd_off : Int32, cd_size : Int32) -> Bytes {
 }
 
 ///|
-/// v2/v3 内容摘要算法 ID 映射：只认 AOSP `CONTENT_DIGEST_*`，
-/// 签名算法 ID（0x0201/0x0301）不再被误映射为 SHA-256。
+/// v2/v3 摘要记录的「签名算法 ID → 内容摘要算法」映射：AOSP 全表覆盖。
+///
+/// 口径来自 AOSP `getContentDigestAlgorithm`：摘要记录携带的 digest 由该记录签名算法
+/// 所绑定的内容摘要算法算出，故 0x0104（PKCS#1 v1.5 + SHA2-512）与 0x0202（ECDSA +
+/// SHA2-512）必须映射到 SHA-512，0x0201/0x0301 必须映射到 SHA-256。
 test "whitebox: content digest algorithm id mapping" {
+  // RSA-PSS / PKCS#1 v1.5 / ECDSA / DSA 的 SHA2-256 变体 → 内容摘要 SHA-256
   assert_eq(content_digest_algorithm_name(0x0101U), "SHA-256")
   assert_eq(content_digest_algorithm_name(0x0103U), "SHA-256")
-  assert_eq(content_digest_algorithm_name(0x0104U), "SHA-256")
+  assert_eq(content_digest_algorithm_name(0x0201U), "SHA-256")
+  assert_eq(content_digest_algorithm_name(0x0301U), "SHA-256")
+  // RSA-PSS / PKCS#1 v1.5 / ECDSA 的 SHA2-512 变体 → 内容摘要 SHA-512
   assert_eq(content_digest_algorithm_name(0x0102U), "SHA-512")
-  assert_eq(content_digest_algorithm_name(0x0105U), "SHA-512")
-  assert_eq(content_digest_algorithm_name(0x0201U), "unknown")
-  assert_eq(content_digest_algorithm_name(0x0301U), "unknown")
+  assert_eq(content_digest_algorithm_name(0x0104U), "SHA-512")
+  assert_eq(content_digest_algorithm_name(0x0202U), "SHA-512")
+  // 规范中不存在的 ID 与 verity ID 一律 unknown（fail-closed）
+  assert_eq(content_digest_algorithm_name(0x0105U), "unknown")
+  assert_eq(content_digest_algorithm_name(0x0421U), "unknown")
+  assert_eq(content_digest_algorithm_name(0x0423U), "unknown")
+  assert_eq(content_digest_algorithm_name(0x0425U), "unknown")
 }
 
 ///|
-/// v2 内容摘要聚合语义：按记录算法分别计算 SHA-256/SHA-512，并与 signer digest 比对。
+/// v2 内容摘要聚合语义：按每条记录的签名算法 ID 分别计算 SHA-256/SHA-512 并比对。
 test "whitebox: v2 content digest aggregation" {
   let sb = 32
   let cd_off = 64
@@ -389,8 +399,26 @@ test "whitebox: v2 content digest aggregation" {
   }
   let check512 = apk.verify_v2(rec512)
   assert_true(check512.digest_ok, msg="SHA-512 内容摘要一致")
-  // 签名算法 ID 0x0201 不应被当作 SHA-256，digest_ok 保持 false。
-  let rec_bad : SigRecord = {
+  // 0x0104 = RSA PKCS#1 v1.5 + SHA2-512：必须按 SHA-512 比对并通过。
+  // 修复前该 ID 被误映射为 SHA-256，导致有效样本恒被判摘要失配。
+  let rec0104 : SigRecord = {
+    scheme: SignatureScheme::V2,
+    block_id: 0x7109871aU,
+    certs: [b"cert"],
+    digests: [{ algorithm: 0x0104U, digest: d512, }],
+    pkcs7_ok: true,
+    v1_sf: None,
+    v1_manifest: None,
+    value_off: 0,
+    value_len: 0,
+    v1_block: None,
+  }
+  let check0104 = apk.verify_v2(rec0104)
+  assert_true(check0104.digest_ok, msg="0x0104 必须按 SHA-512 比对")
+  assert_eq(check0104.digest_algorithm, "SHA-512", msg="0x0104 摘要算法名")
+  // 0x0201 = ECDSA + SHA2-256：必须按 SHA-256 比对并通过。
+  // 修复前该 ID 被判 unknown 直接跳过，导致 ECDSA 样本恒被判摘要失配。
+  let rec0201 : SigRecord = {
     scheme: SignatureScheme::V2,
     block_id: 0x7109871aU,
     certs: [b"cert"],
@@ -402,10 +430,80 @@ test "whitebox: v2 content digest aggregation" {
     value_len: 0,
     v1_block: None,
   }
+  let check0201 = apk.verify_v2(rec0201)
+  assert_true(check0201.digest_ok, msg="0x0201 必须按 SHA-256 比对")
+  assert_eq(check0201.digest_algorithm, "SHA-256", msg="0x0201 摘要算法名")
+  // 0x0202 = ECDSA + SHA2-512：必须按 SHA-512 比对并通过。
+  let rec0202 : SigRecord = {
+    scheme: SignatureScheme::V2,
+    block_id: 0x7109871aU,
+    certs: [b"cert"],
+    digests: [{ algorithm: 0x0202U, digest: d512, }],
+    pkcs7_ok: true,
+    v1_sf: None,
+    v1_manifest: None,
+    value_off: 0,
+    value_len: 0,
+    v1_block: None,
+  }
+  let check0202 = apk.verify_v2(rec0202)
+  assert_true(check0202.digest_ok, msg="0x0202 必须按 SHA-512 比对")
+  // 摘要内容被篡改：必须 fail-closed 判失配（防回归）。
+  let rec_tampered : SigRecord = {
+    scheme: SignatureScheme::V2,
+    block_id: 0x7109871aU,
+    certs: [b"cert"],
+    digests: [{ algorithm: 0x0103U, digest: d512, }],
+    pkcs7_ok: true,
+    v1_sf: None,
+    v1_manifest: None,
+    value_off: 0,
+    value_len: 0,
+    v1_block: None,
+  }
+  let check_tampered = apk.verify_v2(rec_tampered)
+  assert_true(
+    !check_tampered.digest_ok,
+    msg="摘要内容不符必须判失败",
+  )
+  // 混合记录：一条匹配 + 一条失配 → 整体必须失败（不得只因一条匹配而通过）。
+  let rec_mixed : SigRecord = {
+    scheme: SignatureScheme::V2,
+    block_id: 0x7109871aU,
+    certs: [b"cert"],
+    digests: [
+      { algorithm: 0x0103U, digest: d256, },
+      { algorithm: 0x0104U, digest: d256, },
+    ],
+    pkcs7_ok: true,
+    v1_sf: None,
+    v1_manifest: None,
+    value_off: 0,
+    value_len: 0,
+    v1_block: None,
+  }
+  let check_mixed = apk.verify_v2(rec_mixed)
+  assert_true(
+    !check_mixed.digest_ok,
+    msg="任一可验证记录失配即整体失败",
+  )
+  // 规范外 ID（verity / 臆造 ID）：不可验证，digest_ok 必须为 false。
+  let rec_bad : SigRecord = {
+    scheme: SignatureScheme::V2,
+    block_id: 0x7109871aU,
+    certs: [b"cert"],
+    digests: [{ algorithm: 0x0421U, digest: d256, }],
+    pkcs7_ok: true,
+    v1_sf: None,
+    v1_manifest: None,
+    value_off: 0,
+    value_len: 0,
+    v1_block: None,
+  }
   let check_bad = apk.verify_v2(rec_bad)
   assert_true(
     !check_bad.digest_ok,
-    msg="签名算法 ID 不参与内容摘要聚合",
+    msg="无法映射的 ID 不得参与内容摘要聚合",
   )
 }
 

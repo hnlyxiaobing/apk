@@ -110,7 +110,7 @@ moon info      # 之后三处 pkg.generated.mbti（根 / cmd/main / examples）�
 
 ## 测试与持续集成
 
-测试按功能成对组织（容器、arsc、签名、ELF、畸形输入、内存防线、CLI 端到端）。当前常驻测试 **220/220** 通过（2026-11-30 本机实测），另有 **7 个显式 `#skip`** 用例（真实第三方 `.so` 差分、外部 apksigner oracle、真机测试等），它们不计入通过数；测试口径三段（常驻通过 / 显式 skip 及等价覆盖 / 外部 oracle 可选人工验证）与逐条证据见 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)。
+测试按功能成对组织（容器、arsc、签名、ELF、畸形输入、内存防线、CLI 端到端）。当前常驻测试 **224/224** 通过（2026-12-07 本机实测），另有 **7 个显式 `#skip`** 用例（真实第三方 `.so` 差分、外部 apksigner oracle、真机测试等），它们不计入通过数；测试口径三段（常驻通过 / 显式 skip 及等价覆盖 / 外部 oracle 可选人工验证）与逐条证据见 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)。
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 每次 push / PR 都会串行执行：资产门禁（`tools/check-assets.py`）、五道门禁（check / build / test / fmt / API 快照）、native CLI 冒烟、库示例与 `tests/cli_e2e.py`。CI 安装官方 latest 工具链，不锁版本。
 

@@ -397,8 +397,12 @@ def build_value(
     hash_alg,
     sdk: tuple[int, int] | None = None,
 ) -> bytes:
-    # 内容摘要算法 ID：SHA-512 系列（0x0102/0x0105）用 0x0102，其余 SHA-256 用 0x0103。
-    digest_alg_id = ALG_PSS_SHA512 if hash_alg is SHA512 else ALG_PKCS1_SHA256
+    # AOSP 口径：signed data 的 digests 序列里，每条记录的 ID 是**签名算法 ID**，
+    # 而该记录携带的 digest 是用「该签名算法绑定的内容摘要算法」算出的。
+    # 因此摘要记录 ID 必须与本次签名算法 ID 一致（否则样本与真实 APK 脱节，
+    # 无法覆盖 0x0104/0x0201 等分支）。内容摘要算法由 sig_alg_id 决定：
+    #   0x0102/0x0104/0x0202 → SHA-512；0x0101/0x0103/0x0201/0x0301 → SHA-256。
+    digest_alg_id = sig_alg_id
     signed_data = build_signed_data(content_digest(hash_alg), digest_alg_id)
     return build_value_from_signed_data(signed_data, sig_alg_id, signature, sdk)
 

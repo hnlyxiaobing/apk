@@ -96,24 +96,9 @@ fn Apk::verify_v2_crypto(self : Apk, rec : SigRecord) -> SignatureVerification {
     }
   }
   let signers = signers.unwrap()
-  // 摘要：沿用既有内容分块摘要判定。
-  let digest_ok = match rec.digests {
-    [] => false
-    _ => {
-      let mut ok = false
-      for d in rec.digests {
-        let name = content_digest_algorithm_name(d.algorithm)
-        if name != "SHA-256" && name != "SHA-512" {
-          continue
-        }
-        match self.content_digest(name) {
-          Some(c) => if c == d.digest { ok = true }
-          None => ()
-        }
-      }
-      ok
-    }
-  }
+  // 摘要：直接复用 `verify_v2` 的判定，保证 `signature_checks()` 与 `verify_signatures()`
+  // 对同一 APK 给出**完全一致**的 `digest_ok`（单一事实来源，避免两处口径漂移）。
+  let digest_ok = self.verify_v2(rec).digest_ok
   // 结构合法 = 至少一个 signer，且签名记录与公钥字段齐全。
   let structure_ok = signers.length() > 0
   // 逐个 signer 尝试 RSA / ECDSA 验签；任一签名通过即 crypto_verified=true。

@@ -16,7 +16,7 @@
 | R4 | README 说明项目目标、安装方式、使用方法、示例并保证可复现 | `README.md`：定位与能力 / 安装（`moon add` + 冷检出 `moon update`）/ 五分钟上手（可复现示例）/ 命令行与验证 / 测试与 CI / 发布 | 按 README「五分钟上手」复制执行 | 符合 |
 | R5 | 使用持续集成工具且覆盖检查、构建、测试 | `.github/workflows/ci.yml`：Gate 0 资产门禁 + 五道门禁（check/build/test/fmt/API 快照）+ native 冒烟 + `examples` + `tests/cli_e2e.py`，全部串行、任一非 0 即 fail；云端最近运行 success | 推送后查看 GitHub Actions；本地按 README「本地复验」串行执行 | 符合 |
 | R6 | 至少提供一个可运行示例或最小样例 | CLI `cmd/main`（可运行）；`README.md` 五分钟上手（精确 JSON + EXIT 0）；`examples/basic.mbt` 库调用样例 | `moon run cmd/main --target native -- list tests/fixtures/base.apk --json`（EXIT 0）<br>`moon run examples --target native`（EXIT 0） | 符合 |
-| R7 | 提供覆盖核心功能路径的完整测试 | `*_test.mbt` / `*_wbtest.mbt` + `tests/cli_e2e.py`；口径与逐层覆盖见 §3 | `moon test`（220/220）/ `python tests/cli_e2e.py`（全 PASS） | 符合 |
+| R7 | 提供覆盖核心功能路径的完整测试 | `*_test.mbt` / `*_wbtest.mbt` + `tests/cli_e2e.py`；口径与逐层覆盖见 §3 | `moon test`（224/224）/ `python tests/cli_e2e.py`（全 PASS） | 符合 |
 | R8 | 发布到 mooncakes.io | 版本、发布源提交、包哈希与安装命令见 §5；`moon.mod` 版本 `0.1.3` 与 README 安装命令一致 | `moon add hnlyxiaobing/apk@0.1.3`（干净目录可解析）<br>`python tools/check-assets.py` 校验版本口径 | 符合 |
 | R9 | 使用 OSI 认可的开源许可证，参考/移植符合原许可 | `LICENSE`（Apache-2.0，真实版权行 `Copyright 2026 hnlyxiaobing`）；`NOTICE`（依赖归属 + AOSP 规范 CC-BY-4.0 署名 + 自研声明 + 版本撤回）；`tests/ASSETS.md`（全部测试样本受控自建、附哈希与生成器）；`tools/check-assets.py` 资产门禁 | `python tools/check-assets.py`（EXIT 0） | 符合 |
 
@@ -47,9 +47,9 @@
 
 ### 3.1 常驻通过（计入通过数）
 
-- `moon test`：**220 passed / 0 failed**（2026-11-30 本机实测；2026-11-27 为 221，本次删除 2 个无断言占位、移除 4 个旧样本用例、新增 5 个组合签名用例后为 220）。
+- `moon test`：**224 passed / 0 failed**（2026-12-07 本机实测；2026-11-30 为 220，本次新增 4 个签名算法 ID 端到端回归用例后为 224）。
 - `python tests/cli_e2e.py`：**PASS=53 / FAIL=0 / SKIPPED=0**（L4 端到端：退出码矩阵、JSON 字段契约、抽取哈希与 `zipfile` 独立引用一致、恶意条目名整体拒绝、失败路径不 panic）。
-- `python tools/check-assets.py`：37 项检查全部通过（fixture 哈希/内嵌副本/生成器复现/打包清单/版本口径）。
+- `python tools/check-assets.py`：41 项检查全部通过（fixture 哈希/内嵌副本/生成器复现/打包清单/版本口径）。
 
 ### 3.2 显式 `#skip`（不计入通过数；逐条给出理由与等价覆盖）
 
