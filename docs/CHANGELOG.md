@@ -2,6 +2,14 @@
 
 > 本目录自 2026-11-16（M0）建立，登记每个工作包合入：日期 / 工作包 / 新增 pub 声明清单 / 快照 diff 结论 / 测试增量。
 
+## 2026-12-28 · 0.1.5（升级第三方依赖 bobzhang/zip 0.1.2 → 0.1.5）
+
+- **变更内容**：`moon.mod` 中第三方依赖 `bobzhang/zip` 由 `0.1.2` 升级到注册表最新版 `0.1.5`；同步 `moon.mod` / `README.md` 版本号至 `0.1.5`。
+- **新增 pub 声明**：无（本模块公开 API 零变更）。
+- **快照 diff**：接口定义零变化（仅工具链 `moon info` 统一更新三处 `pkg.generated.mbti` 首行注释）。
+- **测试与门禁**：`moon check --deny-warn`、`moon build`、`moon test`（224 通过 / 7 显式 skip / 0 失败）、`moon fmt --check` 全部通过；`python3 tools/check-assets.py` 通过。
+- **旧版状态**：`0.1.4` 及更早版本声明依赖 `bobzhang/zip@0.1.2`，保持可用。
+
 ## 2026-12-07 · 0.1.4 发布记录（v2/v3 摘要算法 ID 映射修正 — 官方验收缺陷修复）
 
 | 项 | 值 |

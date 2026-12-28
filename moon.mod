@@ -11,7 +11,7 @@
 
 name = "hnlyxiaobing/apk"
 
-version = "0.1.4"
+version = "0.1.5"
 
 readme = "README.md"
 
@@ -26,5 +26,5 @@ preferred_target = "wasm"
 description = "Read-only APK (ZIP) container parser: entry index and raw bytes, v1/v2/v3/v3.1 signature verification, resources.arsc and ELF recon, for Android package tooling."
 
 import {
-  "bobzhang/zip@0.1.2",
+  "bobzhang/zip@0.1.5",
 }
