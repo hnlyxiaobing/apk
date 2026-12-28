@@ -4,6 +4,13 @@
 
 ## 2026-12-28 · 0.1.5（升级第三方依赖 bobzhang/zip 0.1.2 → 0.1.5）
 
+| 项 | 值 |
+|---|---|
+| 发布源提交 | `582acb7cc59632258cd88d36057b9249e8100182`（`chore(release): 升级 bobzhang/zip 至 0.1.5 并发布 0.1.5`），标签 `v0.1.5`（tag 对象 `424fcc0b74e00959aa5d64369a3bca4148a8a4ae`），均已推送 origin |
+| 发布包 | `hnlyxiaobing/apk@0.1.5`：80 文件 / 328,703 B / SHA-256 `56b3ce8e089d39d5216446bccf08e666001d04d313121b3606a92709480299bd`（`moon publish` 返回 Server status: 200 OK） |
+| 下载复核 | GET `https://download.mooncakes.io/user/hnlyxiaobing/apk/0.1.5.zip` → HTTP 200，下载包 SHA-256 与本地发布产物完全一致 |
+| 安装复核 | 干净临时项目 `moon add hnlyxiaobing/apk@0.1.5` 退出码 0，解析到 `hnlyxiaobing/apk@0.1.5` 与 `bobzhang/zip@0.1.5` |
+
 - **变更内容**：`moon.mod` 中第三方依赖 `bobzhang/zip` 由 `0.1.2` 升级到注册表最新版 `0.1.5`；同步 `moon.mod` / `README.md` 版本号至 `0.1.5`。
 - **新增 pub 声明**：无（本模块公开 API 零变更）。
 - **快照 diff**：接口定义零变化（仅工具链 `moon info` 统一更新三处 `pkg.generated.mbti` 首行注释）。
